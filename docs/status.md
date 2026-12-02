@@ -9,7 +9,9 @@ Updated at the end of every session. Keep it to what the next session needs; his
   the `extract.py check` coverage gate + `gate.py` record span + `insert.bsx_insert` handle the form. Tests:
   `test_extract.py::test_bsx_untagged_talk_is_extracted`, `test_insert.py::test_bsx_insert_rewrites_untagged_records`.
   Build `build/kuro_en.bin` sha1 `90a1d69a..`; 38 tests, lint 0 errors, extract 12,050 strings / 0 problems, gate
-  ok, smoke ok. **In-game shot of the fixed box still owed**: the fight is started from 03YSK01A (map 0x2000,
+  ok, smoke ok. Note: a rebuild on this machine writes a different `BOD.STR` than the v1.1 cut (FMV re-encode with
+  jpsxdec 2.1-beta), so the .bin hash differs from `bfd4d6df..` even before this fix; re-verify the patch before
+  any release. **In-game shot of the fixed box still owed**: the fight is started from 03YSK01A (map 0x2000,
   event table entry 0x23a9 / the 0x3d 32 + 7f d\d010_x10 block at 0x242f); warping straight into it
   (`SCENE='03ysk_0' RUN=0x242f`) changes the map to the battle field but the fight never starts, so the trigger
   (zone/door event) still has to be found. No release cut: v1.1 is still the published build.
