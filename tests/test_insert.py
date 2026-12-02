@@ -96,6 +96,21 @@ def test_bsx_insert_ref_forms():
     assert rec2 in out
 
 
+def test_bsx_insert_rewrites_untagged_records():
+    """Issue #1: a record a `03` op points at directly (no `01 B<id>` voice tag) is rewritten too, in its slot,
+    and the op keeps pointing at it; the tail of the old record is zeroed."""
+    import struct
+    jp = "シノブ\\n「・・・？」\\n".encode("cp932")
+    en = b'Shinobu\\n"...?"\\n'
+    rec = b"\x03\x02\x10\x00\x05" + bytes(11) + jp + b"\x00"      # op at 0, record at 0x10
+    assert rec[0x10:0x10 + len(jp)] == jp and rec[0xF] == 0
+    out, notes, n = insert.bsx_insert(rec, {jp: en}, "T")
+    assert n == 1 and notes == []
+    assert struct.unpack_from("<H", out, 2)[0] == 0x10
+    assert out[0x10:0x10 + len(en)] == en
+    assert jp not in out                                     # freed bytes zeroed: no Japanese left behind
+
+
 def test_bsx_text_keeps_the_page_mark_column_free():
     """Battle talk box: 25 columns, 4 rows a page; the page mark sits in column 25 of each page's 4th row."""
     import json

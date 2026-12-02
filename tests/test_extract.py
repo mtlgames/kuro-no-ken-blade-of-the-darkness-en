@@ -11,7 +11,9 @@ import scn      # noqa: E402
 import sctext   # noqa: E402
 
 SCN = ROOT / "work" / "orig" / "mps" / "SCN"
+BSX = ROOT / "work" / "orig" / "mps" / "BSX"
 have_data = pytest.mark.skipif(not (SCN / "99CMN.SCN").exists(), reason="no unpacked SCN.MPS")
+have_bsx = pytest.mark.skipif(not (BSX / "D010_X10.BSX").exists(), reason="no unpacked BSX.MPS")
 
 
 @have_data
@@ -39,6 +41,19 @@ def test_no_binary_entries():
 @have_data
 def test_scn_reassemble_identical():
     assert scn.roundtrip() == 0
+
+
+@have_bsx
+def test_bsx_untagged_talk_is_extracted():
+    """Issue #1: a `03` op can point straight at a talk record that carries no `01 B<id>` voice tag (the
+    punctuation-only replies `name\\n「・・・？」`). The tag walk missed them, so they stayed Japanese in game;
+    the extractor now takes every record a `03` op reaches, and `extract.py check` gates the coverage."""
+    b = (BSX / "D010_X10.BSX").read_bytes()
+    spans = [(m.start(), m.end()) for m in extract.BSX_TAG.finditer(b)]
+    got = dict(extract.bsx_untagged(b, spans))
+    assert sctext.decode(got[0xAF0]) == "シノブ\\n「・・・？」\\n"
+    entries = extract.bsx_entries()["bsx/D010_X10.BSX.json"][1]
+    assert entries[0xAF0]["jp"] == sctext.decode(got[0xAF0])
 
 
 @have_data

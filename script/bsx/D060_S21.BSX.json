@@ -132,6 +132,19 @@
    "notes": ""
   },
   {
+   "id": "D060_S21:f84",
+   "ptr": "0xf84",
+   "len": 24,
+   "jp": "カイエス\\n「・・・？」\\n",
+   "en": "\"...?\"",
+   "max": 24,
+   "lines": 2,
+   "speaker": "",
+   "kind": "bsx",
+   "status": "tl",
+   "notes": ""
+  },
+  {
    "id": "D060_S21:fa5",
    "ptr": "0xfa5",
    "len": 70,

@@ -119,6 +119,19 @@
    "notes": ""
   },
   {
+   "id": "C021_X10:b83",
+   "ptr": "0xb83",
+   "len": 28,
+   "jp": "カイエス\\n「・・・・・・」\\n",
+   "en": "\"......\"",
+   "max": 28,
+   "lines": 2,
+   "speaker": "",
+   "kind": "bsx",
+   "status": "tl",
+   "notes": ""
+  },
+  {
    "id": "C021_X10:ba8",
    "ptr": "0xba8",
    "len": 74,

@@ -9,7 +9,8 @@ Fails on
   - SCN: a walk error the original file did not have, a file past its slot;
   - MES: bytes changed before the u16 table, a table of another length, a pool with another string count;
   - SMX: bytes changed outside the records' u16 name/description slots, another string count;
-  - BSX: bytes changed outside talk records and `03 01|02|03 <u16>` refs, a file past BSX_MAX;
+  - BSX: bytes changed outside talk records (tagged or a `03`-reached untagged one) and `03 01|02|03 <u16>` refs,
+    a file past BSX_MAX;
   - a font of another length;
   - translated text whose Japanese is still in its file (EXE, SCN, MES, SMX, BSX), unless the English is there
     too: a rebuilt choice table (op 7d) leaves the old options unreferenced in place."""
@@ -58,6 +59,8 @@ def member(kind, name, x, y, names):
             errs.append("string count changed")
     elif kind == "bsx":
         spans = [(m.start(), m.end()) for m in extract.BSX_TAG.finditer(x)]
+        # records with no voice tag: the `03` op points at the text itself (issue #1)
+        spans += [(o, o + len(raw) + 1) for o, raw in extract.bsx_untagged(x, spans)]
         ref = lambda i: (i >= 2 and x[i - 2] == 3 and 1 <= x[i - 1] <= 3) or (i >= 3 and x[i - 3] == 3 and
                                                                               1 <= x[i - 2] <= 3)
         bad = [i for i in changed_at(x, y) if not ref(i) and not any(s <= i < e for s, e in spans)]

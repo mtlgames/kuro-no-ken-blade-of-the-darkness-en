@@ -2,6 +2,18 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issue #1 fixed 2026-12-03 (BSX untagged battle-talk records):** the box the player reported ("シノブ / 「・・・？」"
+  after the Zephudol fight) is a BSX record a `03` op reaches **directly**, with no `01 B<id>` voice tag; the tag
+  walk never extracted those. 5 exist in the whole disc (C021_X10 0xb83, D010_X10 0x9b3/0xaf0/0xbba, D060_S21
+  0xf84), all punctuation-only replies; each is now in `script/bsx/` with English, and `extract.bsx_untagged` +
+  the `extract.py check` coverage gate + `gate.py` record span + `insert.bsx_insert` handle the form. Tests:
+  `test_extract.py::test_bsx_untagged_talk_is_extracted`, `test_insert.py::test_bsx_insert_rewrites_untagged_records`.
+  Build `build/kuro_en.bin` sha1 `90a1d69a..`; 38 tests, lint 0 errors, extract 12,050 strings / 0 problems, gate
+  ok, smoke ok. **In-game shot of the fixed box still owed**: the fight is started from 03YSK01A (map 0x2000,
+  event table entry 0x23a9 / the 0x3d 32 + 7f d\d010_x10 block at 0x242f); warping straight into it
+  (`SCENE='03ysk_0' RUN=0x242f`) changes the map to the battle field but the fight never starts, so the trigger
+  (zone/door event) still has to be found. No release cut: v1.1 is still the published build.
+
 - **Published 2026-11-02 (user asked):** repo made public, description set to the game title, release
   [v1.0](https://github.com/minhnhattonthat/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.0) with
   `KuroNoKen_EN_v1.0.zip` (SHA-1 `c30d5283..`, patch `c75e1c27..`). Next: player bug reports (`gh issue list --label bug`).

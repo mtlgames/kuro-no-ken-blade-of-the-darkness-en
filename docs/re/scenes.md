@@ -133,7 +133,9 @@ interpreter walks all of it (it hands the op 0/3/4 args to 0x8003c4a0) and there
 "second reader" search came from reading `03` as a 5-byte op.
 Records reached only through an op-4 table (`03 03 <u16>` inside an entry) are translated as well: the insert maps
 one English line per JP line across every file and rewrites every `03 <sub> <u16>` slot (B00000 above shows it
-in-game). **AI op 4 seen in-game 2026-11-02** (scene `battle_talk_ko`, proof `work/qa/talkko4/proof.png`): the
+in-game). A `03` op can also point at a record with **no** `01 B<id>` voice tag, straight at `<name>\n<text>`
+(issue #1: the five punctuation-only replies, e.g. D010_X10 0xaf0 `シノブ\n「・・・？」`); the tag walk missed
+them, `extract.bsx_untagged` takes them now and `extract.py check` fails if one is not extracted. **AI op 4 seen in-game 2026-11-02** (scene `battle_talk_ko`, proof `work/qa/talkko4/proof.png`): the
 op-4 record (C021_X10 0x860, slot 11 of the file's header table) runs at frame 1379 once actor 0 is at 0 HP and
 gp+0xc31 (0x80088f0d) is 1; the handler zeroes gp+0xcb0 and hands `04 02 74 08 6a 08` to the talk interpreter, whose
 op 4 takes entry 0 (0x874): names `zefy_m5` + none, `03 02 4e 09` = record 0x94e (voice B06020 + text 0x956

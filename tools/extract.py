@@ -224,6 +224,29 @@ def pool_entries(path, kind):
 # --------------------------------------------------------------------------------------------- BSX
 
 BSX_TAG = re.compile(rb"\x01B\d{5}\x00([^\x00]+)\x00")   # battle talk: \x01B<voice id>\0 <name>\n<text>\0
+BSX_OP = re.compile(rb"\x03[\x01-\x03](..)", re.S)       # talk op: 03 <side> <u16 record offset> (4 bytes)
+
+
+def bsx_untagged(b, spans):
+    """[(offset, payload)] of talk records a `03` op reaches directly, with no `01 B<id>` voice tag in front.
+    The tag walk never saw them: issue #1 is one, the punctuation-only reply `name\\n「・・・？」` that the game
+    draws in the box like any other record. `spans` are the tagged records' (start, end), so a `03` pair inside
+    a record's text cannot start a false one."""
+    out = {}
+    for m in BSX_OP.finditer(b):
+        o = int.from_bytes(m.group(1), "little")
+        if o <= 0 or o >= len(b) or b[o] == 0x01 or b[o - 1] != 0:
+            continue                        # a tagged record (the tag walk has it) or not a string start
+        if any(a <= m.start() < e for a, e in spans):
+            continue
+        got = nul_string(b, o)
+        if not got or not good_string(got[1]):
+            continue
+        text = sctext.decode(got[1])
+        if "\\n" not in text and not text.startswith("\u300c"):
+            continue                        # a talk record is "<name>\n<speech>" or a bare 「...」 line
+        out[o] = got[1]
+    return sorted(out.items())
 
 
 def bsx_entries():
@@ -232,10 +255,12 @@ def bsx_entries():
     out, seen = {}, set()
     for path in sorted((MPS / "BSX").glob("*.BSX")):
         b, found = path.read_bytes(), {}
-        for m in BSX_TAG.finditer(b):
-            if m.group(1) not in seen:
-                seen.add(m.group(1))
-                found[m.start(1)] = entry(path.stem, m.start(1), m.group(1), "bsx")
+        spans = [(m.start(), m.end()) for m in BSX_TAG.finditer(b)]
+        items = [(m.start(1), m.group(1)) for m in BSX_TAG.finditer(b)] + bsx_untagged(b, spans)
+        for off, raw in sorted(items):
+            if raw not in seen:
+                seen.add(raw)
+                found[off] = entry(path.stem, off, raw, "bsx")
         if found:
             out[f"bsx/{path.name}.json"] = (b, found)
     return out
@@ -347,6 +372,17 @@ def check(verbose=False):
             if verbose:
                 print(f"  {rel}: {len(found)} strings, {len(ops)} ops, gap {sum(n for _, n in gl)} bytes"
                       + (f", errors {errs}" if errs else ""))
+    # BSX coverage: every talk record a `03` op reaches is extracted, tagged or not. Issue #1 was a
+    # punctuation-only reply with no voice tag, which the tag walk never saw and the build left Japanese.
+    bsx_jp = {e["jp"] for rel, (b, base, found, _o, _e) in src.items() if rel.startswith("bsx/")
+              for e in found.values()}
+    for rel, (b, _base, _found, _ops, _errs) in sorted(src.items()):
+        if not rel.startswith("bsx/"):
+            continue
+        spans = [(m.start(), m.end()) for m in BSX_TAG.finditer(b)]
+        for off, raw in bsx_untagged(b, spans):
+            if sctext.decode(raw) not in bsx_jp:
+                bad.append(f"{rel}: untagged talk record at 0x{off:x} not extracted: {raw[:20]!r}")
     print(f"{total} strings in {len(src)} files; uncovered bytes in SCN files: {gaps}; problems: {len(bad)}")
     for p in bad[:40]:
         print("  !", p)

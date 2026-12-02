@@ -633,12 +633,15 @@ def bsx_text(e, speaker):
 
 def bsx_insert(b, texts, name=""):
     """Rewrite every tagged talk record (`01 'B' id5 00 text 00`) whose JP is in `texts` ({JP bytes: English
-    bytes}). The script reaches a record only through `03 02|03 <u16 file offset> 00`; each record goes back into
+    bytes}). A record with no voice tag (the `03` op points at the text itself, issue #1) is rewritten the same
+    way. The script reaches a record only through `03 01|02|03 <u16 file offset> 00`; each record goes back into
     its own slot when it fits, else into a slot another record left, else after the end (the file must stay
-    within BSX_MAX). Freed bytes are zeroed, so no Japanese is left behind. (`03 03 <u16> 00` is the other form.)"""
+    within BSX_MAX). Freed bytes are zeroed, so no Japanese is left behind."""
     import extract
     recs = [(m.start(), m.start(1), m.end(), m.group(1)) for m in extract.BSX_TAG.finditer(b)
             if m.group(1) in texts]
+    spans = [(m.start(), m.end()) for m in extract.BSX_TAG.finditer(b)]
+    recs += [(o, o, o + len(raw) + 1, raw) for o, raw in extract.bsx_untagged(b, spans) if raw in texts]
     if not recs:
         return b, [], 0
     out, notes = bytearray(b), []
