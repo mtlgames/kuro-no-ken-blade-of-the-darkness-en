@@ -14,6 +14,9 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (the window table lives in RAM, so a savestate keeps the old geometry): `work/qa/i3a` = 28-char ruler at `\x20`,
   `work/qa/i3b` = the real Balkrutha banner. Banners are only reachable through the area entry block (06BLK 0x122
   for district 2 -> VIS 6 -> `7b #1db`), so the quick repro is `RUN=0x1db` with `tools/debug/warp.lua`.
+  Build after the fix: `build/kuro_en.bin` SHA-1 `b9e7985d..` CRC32 `6f07c880`, smoke ok, 38 tests + lint 0 errors.
+  The published v1.2 zip no longer matches the tree: the plate change is in every area banner, so the next release
+  (v1.3) needs a fresh cold-boot tour base (`tour.py` does that itself; never `--keep-base`) plus the visual gate.
 - **Issue #2, the library books (open, diagnosed, not fixed):** two symptoms, one mechanism. The field renderer
   sets a message's x by *measuring its first line* (0x800546b8: `x = window_w/2 - width/2`, and it returns early
   on `\n` at 0x800547ec, leaving the previous message's x). JP units that were one line therefore get centred;
