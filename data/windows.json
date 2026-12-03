@@ -7,6 +7,14 @@
       "wrap": "auto (renderer breaks at the right edge); a 5th line opens a new page after the page mark",
       "status": "measured", "shot": "work/qa/gate/inn/w001034.png (28-char ruler exact), work/qa/one/f001300.png (36 chars wrap after 28), work/qa/gate2/inn.png (6 lines: 4 shown, page mark at x 265 over the 4th line's last cell)"
     },
+    "plate": {
+      "what": "area-name plate: the small banner an area entry shows (window style 2, 99CMN 0x4012 -> ff 08 2; the first entry of each area SCN, script/scn/<area>.json form banner)",
+      "chars": 28, "lines": 1,
+      "wrap": "none: one line only. The renderer centres a message from the width of its first line and keeps the previous message's x when that line carries a \\n, so a wrapped banner lands off the plate; 28 is a hard cap (batches.py lint)",
+      "status": "measured",
+      "shot": "work/qa/i3a (28-char ruler with \\\\x20), work/qa/i3b (Balkrutha, the Capital)",
+      "engine": "tools/asm/plate.asm widens window-table entry 2 (0x80080298) from x 88 w 144 wrap 15 to x 24 w 272 wrap 28: the JP plate held 9 full-width chars (108 px) and only 14 English ones, so every name over 14 chars (16 of 30) ran past it (issue #2)"
+    },
     "vis": {
       "what": "VIS/MES caption (640x480, BIOS-font renderer with the tools/asm/vis_ascii.asm hook)",
       "chars": 62, "lines": 5, "wrap": "none: break lines with \\n; centre with leading spaces (JP centres the same way)",

@@ -43,10 +43,15 @@ end
 local sc = SC.scenes[SCENE] or error("unknown SCENE " .. tostring(SCENE) .. " (see tools/debug/scenes.lua)")
 -- TEXT: show that string in a field message box instead of running the scene's own script (op 0x3b, inline text).
 -- Use it for font sheets and the width gate: --var "TEXT='ABCabc 0123 (every printable ASCII)'".
+-- STYLE: draw TEXT in another window style (xop ff 08 <style>), e.g. 2 = the small area-name plate (issue #2).
 if TEXT and TEXT ~= "" then
-  local bytes = { 0x3b, 0x02 }
+  local bytes = {}
+  if STYLE then bytes = { 0xff, 0x08, 0x00, STYLE % 256, math.floor(STYLE / 256) % 256 } end
+  bytes[#bytes + 1] = 0x3b
+  bytes[#bytes + 1] = 0x02
   for i = 1, #TEXT do bytes[#bytes + 1] = TEXT:byte(i) end
   bytes[#bytes + 1] = 0
+  bytes[#bytes + 1] = 0x39          -- op 39: show the buffer (37/39 are the display ops; 3b only appends)
   sc.run, sc.inject, sc.mash = true, bytes, sc.mash or 30
 end
 -- RUN: run that script address instead of the scene's (see the `run` block below), e.g. --var "RUN=0x5057".

@@ -75,8 +75,8 @@ Binding for every translator and reviewer. Agents propose additions in reports; 
 | 谷間の遺跡 | Valley Ruins | | 10TNI; one of the four temples | |
 | 湿原 | Marshland | | 11STG area banner | |
 | 森の島 | Forest Island | | 12MRS; a lost holy site | Forest Isle |
-| 眠り姫の洞窟 | Cave of the Sleeping Princess | | 13SLP area banner | |
-| 辺境への山道 | Mountain Path to the Frontier | | 14YMM area banner | |
+| 眠り姫の洞窟 | Sleeping Princess Cave | | 13SLP area banner (plate: 28 chars, issue #2) | |
+| 辺境への山道 | Path to the Frontier | | 14YMM area banner (plate: 28 chars, issue #2) | |
 | マッカロックの町 | Town of Maccaloc | | 15MKR area banner | |
 | マッカロックの遺跡 | Maccaloc Ruins | | 16MKI; one of the four temples | |
 | マッカロック | Maccaloc | | town and ruins; also the ancient sage who built the temple | McCulloch, Makkarok |

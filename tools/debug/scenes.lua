@@ -121,5 +121,11 @@ for c in ("17drl03a"):gmatch(".") do load_evt[#load_evt + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0x14, 0x56 }) do load_evt[#load_evt + 1] = v end
 add("palman_label", { area = "17drl", vars = { [0x93] = 2 }, flags = { [2] = 1 }, map = "17drl03", run = true,
   inject = load_evt, settle = 900, shots = 100 })
+-- Area-name plate (issue #2): the 06BLK entry block at 0x122 plays VIS 6, then spawns the banner thread
+-- (0x18a `7b #1db`) whose message wears window style 2 (99CMN 0x4012 -> ff 08 2), the small purple plate.
+-- The dispatcher (06BLK 0xeb, switch on var 0x88 & 0xff = district) only takes that block for district 2, which
+-- also picks map 06blk03; mash pages through the VIS to the plate.
+add("banner_blk", { area = "06blk", vars = { [0x88] = 2 }, flags = { [2] = 1 }, map = "06blk03",
+  mash = 20, settle = 3400, shots = 100 })
 S.order = ORDER
 return S
