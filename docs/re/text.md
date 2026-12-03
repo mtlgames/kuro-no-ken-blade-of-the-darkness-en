@@ -37,6 +37,14 @@ Bytecode interpreted by the EXE; gcc -O0, easy to read. Slot bases: 0 (area disp
   number parsed by 0x800120f0 (set x/indent/colour...), any other letter ends the box. Counts over 0x3b strings:
   `\n` 4383, `\f` 2872, `\i` 2, `\x` 1, raw tab 0x09 4. The renderer (0x80051a78) also turns a **double ASCII
   space into one full-width space** (0x80055698) - useful later for English indents.
+- **Message window x and the display ops** (read off 0x80054f8c / 0x800546b8, issue #2): `3b` only appends to the
+  buffer (0x80090348, 512 bytes, write pointer 0x80088c9c); `37` = show with x/y cleared, `39` = show with x/y
+  from a width measurement, `38` = clear. Each show resets the buffer. The measurement walks the string and
+  stops at the first `\f` (computes `x = wrap*12/2 - width/2`) **or at a `\n`, where it returns leaving x as the
+  previous message set it** - which is why the JP got away with wrapping only where the box x did not matter, and
+  why our wrapped English appeared at the previous message's x. `tools/asm/msgwin.asm` makes `\n` take the `\f`
+  path. Window geometry is table entry `0x80080270 + id*20` (u16 x, y, w, h, ?, ?, wrap, lines, ?, ?) where
+  `wrap` is the text width in 12 px units; id 2 = the area-name plate, 0 = the big message box.
 - Inline text means a longer line shifts every later byte: `tools/scn.py rebuild()` re-lays the file (ops in
   address order, gaps verbatim), relocates every address operand and every data-table u16 that points at a
   moved block, and `tests/test_extract.py::test_rebuild_relocates` proves the result still walks cleanly.

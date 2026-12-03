@@ -6,6 +6,7 @@
 528f0-5295f   # tools/asm/vis_ascii.asm: second caption loop 0x800620f0-0x8006215f
 46cb0-46cb3   # tools/asm/menus.asm: main menu width (0x800564b0)
 70a98-70aab   # tools/asm/plate.asm: area-name plate window geometry + wrap (0x80080298)
+44fec-44ff3   # tools/asm/msgwin.asm: wrapped-message text x (0x800547ec)
 70b88-70be3   # main menu labels + cursor rects (0x80080388-0x800803e3)
 70be8-70be9   # field status ST value x: Normal (0x800803e8)
 70bf4-70bf5   # field status ST value x: Poison (0x800803f4)

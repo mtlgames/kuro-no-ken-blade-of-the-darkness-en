@@ -2,7 +2,24 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issue #2 (open), the area-name plate (2026-12-03):** the small purple banner an area entry shows drew the
+- **Issue #2, the library books (2026-12-03, fixed):** two symptoms, one mechanism each.
+  *Loop / lost page*: the JP appends one text line per `3b` and puts a display op (`37`/`39`) between groups, so
+  each display carries one screen of text. `insert.scn_place` gave the whole unit to its first `3b`, so the next
+  display ran on an empty buffer: page 2 of a book never reached the screen and the flow ran on into the next
+  block (a3, `06BLK00A:360` = 2 pages in 5 ops / 2 display groups). Fix: the unit's English is split at its page
+  breaks and page i goes to the first op of display group i (a group = message ops with no `0x37/0x38/0x39`
+  between them), falling back to in-box paging when there are more pages than displays (370 units rely on that);
+  test `test_insert.py::test_multipage_unit_splits_at_its_display_ops`.
+  *Alignment*: the renderer sets a message's x from the width of its first line and, when that line ends in `\n`,
+  returns without setting x at all (0x800547ec), so a wrapped message inherits the previous message's x (`a4`: the
+  3-line book title drew at x 111 instead of 44). Fix: `tools/asm/msgwin.asm` sends `\n` down the `\f` path, so x
+  comes from the window's own wrap width = the box's text origin, which is where the JP's boxes sit. Every
+  wrapped field message moves ~2 px left (x 2 -> 0); single-line messages (banners, item pickups) unchanged.
+  Verified on a cold boot with the new `book_blk` scene (loads 06blk00a into slot 0x5000 and jumps to 06BLK00A
+  0x535e): `work/qa/b5` = page 1 (4 lines), then page 2 (3 lines), both at the box origin; the JP original for
+  comparison is `work/qa/b2` (two boxes, line 1 then lines 2-5). Build `build/kuro_en.bin` SHA-1 `e9cf1c16..`,
+  CRC32 `fcca37d3` (the file is 4,704 bytes shorter: page splits let text stay inline in 06BLK00A and others).
+- **Issue #2, the area-name plate (2026-12-03):** the small purple banner an area entry shows drew the
   English past its frame ("Balkrutha, the Capit / al" cut, "Balkrutha Castle" with "le" outside). Cause: the
   window is table entry 2 at 0x80080270 (style 2 set by 99CMN 0x4012 -> 0x4789 = `ff 08 2`), 20 bytes of u16
   `x,y,w,h,?,?,wrap,lines`: JP x 88 w 144 fits 9 full-width chars = 108 px, which is only **14** English chars at
@@ -14,20 +31,9 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (the window table lives in RAM, so a savestate keeps the old geometry): `work/qa/i3a` = 28-char ruler at `\x20`,
   `work/qa/i3b` = the real Balkrutha banner. Banners are only reachable through the area entry block (06BLK 0x122
   for district 2 -> VIS 6 -> `7b #1db`), so the quick repro is `RUN=0x1db` with `tools/debug/warp.lua`.
-  Build after the fix: `build/kuro_en.bin` SHA-1 `b9e7985d..` CRC32 `6f07c880`, smoke ok, 38 tests + lint 0 errors.
+  Build after the fix: `build/kuro_en.bin` SHA-1 `e9cf1c16..` CRC32 `fcca37d3`, smoke ok, 38 tests + lint 0 errors.
   The published v1.2 zip no longer matches the tree: the plate change is in every area banner, so the next release
   (v1.3) needs a fresh cold-boot tour base (`tour.py` does that itself; never `--keep-base`) plus the visual gate.
-- **Issue #2, the library books (open, diagnosed, not fixed):** two symptoms, one mechanism. The field renderer
-  sets a message's x by *measuring its first line* (0x800546b8: `x = window_w/2 - width/2`, and it returns early
-  on `\n` at 0x800547ec, leaving the previous message's x). JP units that were one line therefore get centred;
-  our English wraps them with `\n` and inherits whatever x the last message left — a4's book title
-  (`06BLK00A:a8a`, 52 chars = 3 lines) drew at x 111 instead of 44 and ran past the box. The JP also appends one
-  `3b` per line with a display op (`37`/`39`) between, and `insert.scn_place` gives the whole unit to its first
-  `3b` and blanks the rest, so a unit whose text needs a second page shows page 1 only (a3, "It was a one-sided
-  battle ... and the" + page mark). Candidates: distribute a unit's flowed text across its `3b`s one page per op,
-  and/or cap those units at one page. NOT done: both need the book reachable in-game first (no debug route to a
-  shelf yet — the shelf handler is loaded by the area script as 06blk00a/06blk00b) and a re-run of the tour.
-
 - **v1.2 published 2026-12-03 (user asked), issue #1:** the five BSX battle-talk replies with no voice tag are
   English (`script/bsx/`, 3 fights), `extract.bsx_untagged` + the coverage gate cover the form, and `insert.bsx_insert`
   / `gate.py` rewrite and allow it. Release gates all re-run on this build: 38 tests, lint 0 errors, extract 12,050 / 0

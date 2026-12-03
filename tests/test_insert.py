@@ -55,6 +55,39 @@ def test_relocation_grows_a_message_and_keeps_the_walk_clean():
 
 
 @have_data
+def test_multipage_unit_splits_at_its_display_ops():
+    """Issue #2: a unit whose English needs 2 pages must put page 1 in the ops before the display op (37) and
+    page 2 after it. With all of the text in the first 3b the next 37 ran on an empty buffer, so a library
+    book's second page never reached the screen."""
+    import batches
+    blob = members("SCN.MPS")["06BLK00A.SCN"]
+    base = scn.base_of("06BLK00A")
+    units = [u for u in batches.units() if u["file"] == "scn/06BLK00A.json"]
+    by_id = {e["id"]: e for rel, es in insert.load() if rel == "scn/06BLK00A.json" for e in es}
+    new, notes, _n = insert.scn_place(blob, base, units, by_id, "06BLK00A.SCN")
+    assert not notes
+    ops, errs = scn.walk(new, base)
+    assert not set(errs) - set(scn.walk(blob, base)[1])
+    at = {}
+    for a, (op, out, _nxt, _i) in ops.items():
+        if op != 0x3B or not out:
+            continue
+        if out[0][0] == "s":
+            s = out[0][1]
+        elif out[0][0] == "v":
+            off = out[0][1][1] - base
+            s = new[off:new.index(b"\0", off)]
+        else:
+            continue
+        for tag in (b"It was a one-sided battle", b"tower that was once"):
+            if tag in s:
+                at[tag] = a
+    p1, p2 = at[b"It was a one-sided battle"], at[b"tower that was once"]
+    assert p1 < p2, (hex(p1), hex(p2))
+    assert 0x37 in {ops[a][0] for a in ops if p1 < a < p2}, "no display op between the two pages"
+
+
+@have_data
 def test_data_runs_inside_the_bytecode_are_not_written():
     """02OLB:159 is an op (and its jump) the file scan mistook for kana text: writing a marker there hangs the
     intro. The extractor no longer takes it (no real Japanese in it), and the marker insert leaves it alone."""

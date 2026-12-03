@@ -127,5 +127,14 @@ add("palman_label", { area = "17drl", vars = { [0x93] = 2 }, flags = { [2] = 1 }
 -- also picks map 06blk03; mash pages through the VIS to the plate.
 add("banner_blk", { area = "06blk", vars = { [0x88] = 2 }, flags = { [2] = 1 }, map = "06blk03",
   mash = 20, settle = 3400, shots = 100 })
+-- Library books (issue #2): load the 06BLK library event script into slot 0x5000 and jump to the
+-- "It was a one-sided battle" unit at 06BLK00A 0x535e (its first 3b; the 5 source lines each end a display
+-- op 37). The JP shows one line per display; our English is one 2-page block in a single 3b, so this shows
+-- whether page 2 ever reaches the screen.
+local book_evt = { 0x36, 0, 0, 0x50, 0x02 }
+for c in ("06blk00a"):gmatch(".") do book_evt[#book_evt + 1] = c:byte() end
+for _, v in ipairs({ 0, 0x06, 0x5e, 0x53 }) do book_evt[#book_evt + 1] = v end
+add("book_blk", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = book_evt,
+  mash = 20, settle = 900, shots = 20 })
 S.order = ORDER
 return S

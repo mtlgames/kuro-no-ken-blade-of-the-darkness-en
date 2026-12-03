@@ -304,7 +304,12 @@ def scn_place(b, base, units, by_id, name, extra_refs=(), cap=None):
     Each unit's English (laid out in pages, the page line carried over units that end mid-page) is given to its
     first message op; the unit's other ops print nothing. Contiguous ops form a run: the run's text goes inline
     (`3b 02 text 00`, then a jump over the rest) when it fits, else the run starts with `3b 00 <address>` + the
-    jump and the text goes into the bytes freed by other runs or the file tail (up to the slot size)."""
+    jump and the text goes into the bytes freed by other runs or the file tail (up to the slot size).
+
+    A unit whose English needs more than one page is split at its page breaks and page i goes to the first op of
+    display group i, so the display op (`37`/`39`) between the groups shows that page - the JP's own structure
+    (one `3b` per line, a display op between the groups), which is how a book's 2nd page reaches the screen:
+    with all of the text in op 1 the next display ran on an empty buffer and the page was lost (issue #2)."""
     notes = []
     spans, text_at, line, n = {}, {}, 0, 0
     for u in units:
@@ -315,7 +320,26 @@ def scn_place(b, base, units, by_id, name, extra_refs=(), cap=None):
         if not ops or not text_of(by_id[u["ids"][0]], False):
             continue                    # data runs (choice options): choices(); empty JP
         text, line = unit_text(u, by_id, line)
-        spans[ops[0]] = encode(text, "scn")
+        raw = encode(text, "scn")
+        groups = []                     # ops with no display op between them show one screen together
+        for sp in ops:
+            if groups and not (set(b[groups[-1][-1][1]:sp[0]]) & {0x37, 0x38, 0x39}):
+                groups[-1].append(sp)
+            else:
+                groups.append([sp])
+        pages = text.split("\\f")
+        if len(pages) > 1 and len(groups) > 1:
+            chunks = [p + "\\f" for p in pages[:-1]]
+            if pages[-1]:
+                chunks.append(pages[-1])
+            if len(chunks) > len(groups):
+                # more pages than displays: the last display gets the rest and pages inside the box, which is
+                # what a one-op multi-page dialogue does (370 units rely on it)
+                chunks = chunks[:len(groups) - 1] + ["\\f".join(chunks[len(groups) - 1:])]
+            for g, chunk in zip(groups, chunks):
+                spans[g[0]] = encode(chunk, "scn")
+        else:
+            spans[ops[0]] = raw
         text_at[ops[0]] = u["id"]
         n += 1
     vals, walked = refs(b, base, list(spans), extra_refs)
