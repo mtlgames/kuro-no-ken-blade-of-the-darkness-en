@@ -3,7 +3,8 @@
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
 - **v1.3 published 2026-12-03 (user asked), issue #2:** both halves fixed (mechanisms in the two bullets below).
-  Release gates on this build: 39 tests, lint 0 errors, extract 12,050 strings / 0 problems, smoke ok, tour
+  Release [v1.3](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.3) with
+  `KuroNoKen_EN_v1.3.zip` (5,492,033 B, SHA-1 `fa19fa5a..`). Release gates on this build: 39 tests, lint 0 errors, extract 12,050 strings / 0 problems, smoke ok, tour
   167/167 proofs, visual gate 172/172 (26 new verdicts: `c23_000/001/002.tsv`; the two new QA scenes `banner_blk`
   and `book_blk` were re-shot after the first tour missed their boxes), story 12/12 (c08 re-checked after the two
   banner renames: `work/qa/story/verdicts/c08_recheck13.tsv`), polish 0 unticked, patch re-applied = build.
