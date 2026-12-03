@@ -96,7 +96,7 @@ A miner who eats monsters. Ennis has tailed the heroes. Her secret is that her s
 ### 10TNI - Valley Ruins
 On the first visit (10TNI01A, after VIS03 second half), the Mystic has nursed Caius in this sanctuary. He wakes from the "mirror meditation" feeling it was a long dream and leaves ("too quiet for me"). Later (10TNI02A) the Wing Lapis and the gargoyle statue are gone, and Vii says she will wait at the Black Dragon Cave. (late reveal, 10TNI03A, played after VIS18: this is the inside of Vii's mirror, an "illusory past". The Mystic means to kill the mirror-Caius and steer the real one into becoming the Demon Lord who wakes "my Lord". He cuts through with his sword skill: "This isn't Vii!?") An old woman's granddaughter vanished ten years ago with an old mirror. A dream sent the old woman to dig under the altar, where she found "Survey Report on Ancient High Magic" (Super Ball, Valkyrie, Star Rain, Iwafune).
 
-### 11STG / 12MRS / 13SLP - Marshland, Forest Island, Cave of the Sleeping Princess
+### 11STG / 12MRS / 13SLP - Marshland, Forest Island, Sleeping Princess Cave
 Caius saves Riel's scholars from the Sea Troll. He already knows of "a sixteen-year-old girl named Riel" and wonders how much of the mirror vision was true. Legend: a minor lord put his daughter into eternal sleep to save her from plague, by a pact with the forest spirit. The tomb curses those who burned the holy land. The daughter's name is worn to "...s" (probably Lurus). Caius promises to move the grave into the sun.
 
 ### 14YMM - Mountain Path to the Frontier

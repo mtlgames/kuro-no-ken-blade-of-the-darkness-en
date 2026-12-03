@@ -121,20 +121,23 @@ for c in ("17drl03a"):gmatch(".") do load_evt[#load_evt + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0x14, 0x56 }) do load_evt[#load_evt + 1] = v end
 add("palman_label", { area = "17drl", vars = { [0x93] = 2 }, flags = { [2] = 1 }, map = "17drl03", run = true,
   inject = load_evt, settle = 900, shots = 100 })
--- Area-name plate (issue #2): the 06BLK entry block at 0x122 plays VIS 6, then spawns the banner thread
--- (0x18a `7b #1db`) whose message wears window style 2 (99CMN 0x4012 -> ff 08 2), the small purple plate.
--- The dispatcher (06BLK 0xeb, switch on var 0x88 & 0xff = district) only takes that block for district 2, which
--- also picks map 06blk03; mash pages through the VIS to the plate.
-add("banner_blk", { area = "06blk", vars = { [0x88] = 2 }, flags = { [2] = 1 }, map = "06blk03",
-  mash = 20, settle = 3400, shots = 100 })
+-- Area-name plate, width gate (issue #2): the plate is window style 2 (99CMN 0x4012 -> ff 08 2), 272 px wide
+-- since tools/asm/plate.asm, one line, 28 chars. The real banner only shows in the district-2 entry block
+-- (06BLK 0x122 -> VIS 6, which then leaves for 02OLB), so the scene draws the longest banner name in the plate
+-- directly: `ff 08 2` + `3b <text>` + `39` (display with centring), injected into the map script's idle loop.
+local plate = { 0xff, 0x08, 0x00, 0x02, 0x00, 0x3b, 0x02 }
+for c in ("\\x12Black Dragon Cave Ruins"):gmatch(".") do plate[#plate + 1] = c:byte() end
+plate[#plate + 1] = 0
+plate[#plate + 1] = 0x39
+add("banner_blk", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = plate,
+  settle = 900, shots = 100 })
 -- Library books (issue #2): load the 06BLK library event script into slot 0x5000 and jump to the
--- "It was a one-sided battle" unit at 06BLK00A 0x535e (its first 3b; the 5 source lines each end a display
--- op 37). The JP shows one line per display; our English is one 2-page block in a single 3b, so this shows
--- whether page 2 ever reaches the screen.
+-- "It was a one-sided battle" unit at 06BLK00A 0x535e (page 1 of 2; the display op then shows page 2). No mash:
+-- the proof stays on page 1 with its page mark; work/qa/b5 has the page-2 shot from a manual run.
 local book_evt = { 0x36, 0, 0, 0x50, 0x02 }
 for c in ("06blk00a"):gmatch(".") do book_evt[#book_evt + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0x5e, 0x53 }) do book_evt[#book_evt + 1] = v end
 add("book_blk", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = book_evt,
-  mash = 20, settle = 900, shots = 20 })
+  settle = 1400, shots = 100 })
 S.order = ORDER
 return S

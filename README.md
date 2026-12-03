@@ -41,7 +41,7 @@ Needs Python 3.12+, mkpsxiso/dumpsxiso and armips (see `docs/re/README.md`), Jav
 own dump of the Japanese disc.
 
 ```sh
-git clone https://github.com/minhnhattonthat/kuro-no-ken-blade-of-the-darkness-en
+git clone https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en
 cd kuro-no-ken-blade-of-the-darkness-en
 # copy your dump to: rom/Kuro no Ken - Blade of the Darkness (Japan).bin
 #   (387,332,064 bytes, SHA-1 c25cc53906afe6c0bc6d1068b5f445862c540ddc; the build refuses any other dump, see rom.sha1)
