@@ -127,12 +127,15 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (sha1 72aaba28..) holds patch + README.txt only; its patch (c75e1c27..) applied to the pinned dump gives 6adb9374..;
   README names dump + patched hashes; visual gate 166/166, story gate 12/12, polish.md 0 unticked. Unpublished
   (the user's call).
-- **Next:** nothing required; publishing is the user's call. Battle talk is now covered in-game in every branch
-  (`battle_talk` op 3, `battle_talk_party` op 0, `battle_talk_ko` op 4).
-  Gates: `build.py` = `insert: 6811 strings, 5905 message ops relocated, 0 problems`; EXE romdiff gate
+- **Next:** re-cut the release (v1.3): both halves of issue #2 are in the tree (`build/kuro_en.bin` SHA-1
+  `e9cf1c16..`, CRC32 `fcca37d3`, 39 tests, lint 0, extract 12,050 / 0 problems, smoke ok). The plate geometry and
+  the message x are EXE/RAM changes, so the visual gate needs a fresh cold-boot tour and a re-verdict: every field
+  box whose text wraps moved ~2 px left (verify with `sheet.py --compare` against `work/qa/tour_release`, as the
+  `inn` proof in `work/qa/b7` does), and every area banner is now a wide plate. Publishing stays the user's call.
+  Gates: `build.py` = `insert: 6816 strings, 5905 message ops relocated, 0 problems`; EXE romdiff gate
   (`data/exe_allowed.txt` = hooks/layout only; strings + pointers via the write journal, 139 writes; EXE sha1
   pinned in build.py); `tools/gate.py` on every archive (see its docstring); `batches.py lint` 0 errors;
-  `check.py` = 36 tests (incl. `tests/test_english_build.py`, a fresh English build in a temp tree) + lint.
+  `check.py` = 39 tests (incl. `tests/test_english_build.py`, a fresh English build in a temp tree) + lint.
 - **Phase 7 review (2026-11-02) fixed:** check.py now gates the English build + full lint; archive gate
   `tools/gate.py` (unedited files identical, member lists, SCN walk/slot, MES/SMX/BSX bytes outside text +
   pointer slots, Japanese left beside no English); EXE writes journaled (`romdiff --writes`); `insert.py check`
