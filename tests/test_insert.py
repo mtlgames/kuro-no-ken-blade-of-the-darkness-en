@@ -1,4 +1,5 @@
 """Phase 5: insertion (marker build) — the SCN text path a build writes through, and the font codec."""
+import struct
 import sys
 from pathlib import Path
 
@@ -52,6 +53,30 @@ def test_relocation_grows_a_message_and_keeps_the_walk_clean():
     assert moved >= 1
     assert len(new) > len(blob)
     assert not set(scn.walk(new, base)[1]) - set(scn.walk(blob, base)[1])
+
+
+@have_data
+def test_banner_lead_is_recentred_for_the_wider_plate():
+    """Issue #2: a place-name banner's JP `\\x` lead is its centring offset in the 144 px JP plate; the English
+    plate is 272 px (tools/asm/plate.asm), so insert recomputes the offset (8 px a char) instead of keeping the
+    JP's - otherwise every English name sits left of centre (the user's v1.3 report)."""
+    import batches
+    assert insert.banner_lead("\\x20", "Balkrutha, the Capital") == "\\x48"     # (272 - 8*22) / 2
+    assert insert.banner_lead("\\x54", "Checkpoint") == "\\x96"                 # (272 - 80) / 2
+    assert insert.banner_lead("\\i5", "x") == "\\i5"                            # only \x is a position
+    blob = members("SCN.MPS")["06BLK.SCN"]
+    base = scn.base_of("06BLK")
+    units = [u for u in batches.units() if u["file"] == "scn/06BLK.json"]
+    by_id = {e["id"]: e for rel, es in insert.load() if rel == "scn/06BLK.json" for e in es}
+    new, notes, _n = insert.scn_place(blob, base, units, by_id, "06BLK.SCN")
+    assert not notes
+    # the site is pinned by address, so the name goes inline and the rest follows as a `3b 00 <addr>` append
+    i = new.index(b"\\x48Balkrutha\0")
+    assert new[i - 2:i] == b"\x3b\x02"
+    j = i + len(b"\\x48Balkrutha\0")
+    assert new[j:j + 2] == b"\x3b\x00"
+    at = struct.unpack_from("<H", new, j + 2)[0] - base
+    assert new[at:new.index(b"\0", at)] == b", the Capital"
 
 
 @have_data

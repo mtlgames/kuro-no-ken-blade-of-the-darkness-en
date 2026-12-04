@@ -2,6 +2,27 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issue #2 v1.3 follow-up (2026-12-05, fixed, not released):** the reporter's second look at v1.3 found wrapped
+  book titles one char left (the "empress" that looked like a typo was a clipped `E`) and low in the box, plus
+  every area-name banner left of centre. Causes and fixes (D18):
+  *Books*: the D17 `\n` hook jumped into the `\f` centre path, but v0 at that point is the 0x66 it compared, not
+  `wrap/2`, so x = 102 - width/2 (about -10 px: the first char of each wrapped line was clipped) and y =
+  height/2 - 6 (a 2-3-line title sat in the middle). `tools/asm/msgwin.asm` now sets x = y = 0 (the box's text
+  origin, the state a `37` leaves) and returns; the 5 instructions sit in the padding after the `jr ra` at
+  0x800691e4 (6 nops, no branch target), allowed range `599ec-599ff` in `data/exe_allowed.txt`. Test
+  `test_asm.py::test_msgwin_wrapped_line_starts_at_the_box_origin` (unicorn, exact PC). Verified cold boot:
+  `work/qa/i4w` = "The Conqueror and the / Empress'" at the box top with the leading `'` and the `E` intact (scene
+  `book_title`, 06BLK00A 0x880 + `39`), where v1.3 drew "mpress'" at x -10.
+  *Banners*: the x was not inherited from the previous message (the v1.3 note was wrong): `ff 06` clears x/y, and
+  the name's JP `\x` lead is a centring offset for the old 144 px plate (`\x20` for 8 full-width chars, i.e.
+  66 - 6n = a 132 px text width). `insert.banner_lead` recomputes it as `(272 - 8*chars)/2` for the 272 px plate
+  (one line, 28-char lint cap), so names now centre without an EXE change. Test
+  `test_insert.py::test_banner_lead_is_recentred_for_the_wider_plate`. Verified cold boot with the real area-entry
+  block: `work/qa/i4x` (scene `banner_entry`, 06BLK 0x1db -> 99CMN 0x4012) shows "Balkrutha, the Capital" centred
+  in the plate. Both new scenes added to `tools/debug/scenes.lua` for the tour.
+  Build `build/kuro_en.bin` SHA-1 `81d97094..`, `insert: 6816 strings, 5905 message ops relocated, 0 problems`,
+  gate ok, 41 tests + lint 0 errors. The published v1.3 zip still has both bugs; the next release (v1.4) needs the
+  usual cold-boot tour base + visual gate.
 - **v1.3 published 2026-12-03 (user asked), issue #2:** both halves fixed (mechanisms in the two bullets below).
   Release [v1.3](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.3) with
   `KuroNoKen_EN_v1.3.zip` (5,492,033 B, SHA-1 `fa19fa5a..`). Release gates on this build: 39 tests, lint 0 errors, extract 12,050 strings / 0 problems, smoke ok, tour
@@ -11,7 +32,8 @@ Updated at the end of every session. Keep it to what the next session needs; his
   Zip `KuroNoKen_EN_v1.3.zip` (5,492,033 B, SHA-1 `fa19fa5a..`) holds patch + README.txt only; patch
   `KuroNoKen_EN_v1.3.xdelta` SHA-1 `09cc216664abbd5925951f17c8c1de3d01a1d9cb`; patched .bin size 387,404,976
   CRC32 `fcca37d3` SHA-1 `e9cf1c1612850e83bd35daabc32942d97bacfda6`. Minor (visual QA ok): a banner's text x is
-  inherited from the previous message, so a long name can sit right-of-centre in the plate.
+  inherited from the previous message, so a long name can sit right-of-centre in the plate. (Causes wrong - see
+  the 2026-12-05 bullet/D18: the x came from the banner's own `\x` lead; fixed in the tree.)
 - **Issue #2, the library books (2026-12-03, fixed):** two symptoms, one mechanism each.
   *Loop / lost page*: the JP appends one text line per `3b` and puts a display op (`37`/`39`) between groups, so
   each display carries one screen of text. `insert.scn_place` gave the whole unit to its first `3b`, so the next
@@ -32,7 +54,8 @@ Updated at the end of every session. Keep it to what the next session needs; his
   Minor (visual QA ok, cosmetic): a banner's text x is still inherited from the previous message, so a long name
   can sit right-of-centre in the 272 px plate (`banner_blk`: starts x 112, ~88 px of empty plate at the left;
   the JPEG-real banner `work/qa/i3b` starts x 50). Fixing it means either a per-banner `\x` value or making the
-  `ff 06` banner display centre like `39`; not done for v1.3.
+  `ff 06` banner display centre like `39`; not done for v1.3. (Superseded 2026-12-05: no inheritance - the JP
+  `\x` lead is a JP-plate offset; insert now recomputes it, D18.)
 - **Issue #2, the area-name plate (2026-12-03):** the small purple banner an area entry shows drew the
   English past its frame ("Balkrutha, the Capit / al" cut, "Balkrutha Castle" with "le" outside). Cause: the
   window is table entry 2 at 0x80080270 (style 2 set by 99CMN 0x4012 -> 0x4789 = `ff 08 2`), 20 bytes of u16
@@ -141,14 +164,13 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (sha1 72aaba28..) holds patch + README.txt only; its patch (c75e1c27..) applied to the pinned dump gives 6adb9374..;
   README names dump + patched hashes; visual gate 166/166, story gate 12/12, polish.md 0 unticked. Unpublished
   (the user's call).
-- **Next:** nothing required; v1.3 is published. Open: issue #2's cosmetic banner x (a long name can sit
-  right-of-centre in the plate - either a per-banner `\x` value or make the `ff 06` banner display centre like
-  `39`), and the minor translation notes from the c08 recheck (`15MKR02H:923` "theee" vs "reverentlyyy" at
-  `15MKR02A:164/604`, `15MKR01B:82b`, `16MKI01C:25d/277`). Gates: `build.py` = `insert: 6816 strings, 5905 message
-  ops relocated, 0 problems`; EXE romdiff gate (`data/exe_allowed.txt` = hooks/layout only; strings + pointers via
-  the write journal, 139 writes; EXE sha1 pinned in build.py); `tools/gate.py` on every archive (see its
-  docstring); `batches.py lint` 0 errors; `check.py` = 39 tests (incl. `tests/test_english_build.py`, a fresh
-  English build in a temp tree) + lint.
+- **Next:** nothing required; v1.3 is published and the v1.3 follow-up (D18) is in the tree, not released. Ask the
+  user before cutting v1.4. Open: the minor translation notes from the c08 recheck (`15MKR02H:923` "theee" vs
+  "reverentlyyy" at `15MKR02A:164/604`, `15MKR01B:82b`, `16MKI01C:25d/277`). Gates: `build.py` = `insert: 6816
+  strings, 5905 message ops relocated, 0 problems`; EXE romdiff gate (`data/exe_allowed.txt` = hooks/layout only;
+  strings + pointers via the write journal, 139 writes; EXE sha1 pinned in build.py); `tools/gate.py` on every
+  archive (see its docstring); `batches.py lint` 0 errors; `check.py` = 41 tests (incl. `tests/test_english_build.py`,
+  a fresh English build in a temp tree) + lint.
 - **Phase 7 review (2026-11-02) fixed:** check.py now gates the English build + full lint; archive gate
   `tools/gate.py` (unedited files identical, member lists, SCN walk/slot, MES/SMX/BSX bytes outside text +
   pointer slots, Japanese left beside no English); EXE writes journaled (`romdiff --writes`); `insert.py check`

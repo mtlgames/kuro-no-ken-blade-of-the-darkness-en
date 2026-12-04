@@ -152,6 +152,7 @@ LEGACY = set()                     # bisecting (build.py --legacy mes,smx): thos
 ONLY = None                       # bisecting (build.py --only A,B): SCN files that get English; the rest stay JP
 GROW = True                         # False (build.py --no-grow): no SCN file grows; strings that need it are cut
 MSG_W, MSG_LAST, PAGE = 28, 27, 4    # field box: chars a line, on a page's last line (page mark), lines a page
+PLATE_W = 272                         # area-name plate text width in px (tools/asm/plate.asm; 8 px a char)
 STUB = 6                              # a paragraph's last line shorter than this is a stub (flow pulls a word down)
 WIDOWS = []                           # paragraphs flow() could not fix (tests/test_english_build.py: none)
 LEAD = re.compile(r"^(?:\\[a-zA-Z]\d*|\[[0-9A-Fa-f]{2,4}\])+")
@@ -199,12 +200,22 @@ def flow(text, line):
     return (" " if text[:1] == " " else "") + "".join(parts), line
 
 
+def banner_lead(lead, line):
+    """A place-name banner's JP `\\x<number>` lead is its centring offset in the JP plate (132 px of text); recompute
+    it for the 272 px English plate so the name is centred (issue #2, user request). 8 px a char."""
+    if not lead.startswith("\\x"):
+        return lead
+    return "\\x%d" % max(0, (PLATE_W - 8 * len(line)) // 2)
+
+
 def unit_text(u, by_id, line):
     """The English a SCN unit writes (JP lead/trail escapes re-attached) and the page line after it."""
     first, last = by_id[u["ids"][0]], by_id[u["ids"][-1]]
     lead, trail = LEAD.match(first["jp"]), TRAIL.search(last["jp"])
     lead, trail = lead.group(0) if lead else "", trail.group(0) if trail else ""
     body, line = flow(text_of(first, False), line)
+    if first["jp"].startswith("\\x"):               # place-name banner (batches: form \x..., one line)
+        lead = banner_lead(lead, body.split("\\n")[0])
     for code in re.findall(r"\\[nf]", trail):
         line = 0 if code == "\\f" else (line + 1) % PAGE
     return lead + body + trail, line

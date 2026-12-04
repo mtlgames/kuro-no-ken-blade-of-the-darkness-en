@@ -10,9 +10,9 @@
     "plate": {
       "what": "area-name plate: the small banner an area entry shows (window style 2, 99CMN 0x4012 -> ff 08 2; the first entry of each area SCN, script/scn/<area>.json form banner)",
       "chars": 28, "lines": 1,
-      "wrap": "none: one line only. The renderer centres a message from the width of its first line and keeps the previous message's x when that line carries a \\n, so a wrapped banner lands off the plate; 28 is a hard cap (batches.py lint)",
+      "wrap": "none: one line only. `ff 06` draws the name with x/y cleared, and the banner's JP `\\x` lead is the JP plate's centring offset; insert recomputes that lead for this 272 px plate (insert.banner_lead: (272 - 8*chars)/2), so a name is centred here. 28 is a hard cap (batches.py lint)",
       "status": "measured",
-      "shot": "work/qa/i3a (28-char ruler with \\\\x20), work/qa/i3b (Balkrutha, the Capital)",
+      "shot": "work/qa/i4x (banner_entry: the real Balkrutha banner), work/qa/i3a (28-char ruler with \\\\x20)",
       "engine": "tools/asm/plate.asm widens window-table entry 2 (0x80080298) from x 88 w 144 wrap 15 to x 24 w 272 wrap 28: the JP plate held 9 full-width chars (108 px) and only 14 English ones, so every name over 14 chars (16 of 30) ran past it (issue #2)"
     },
     "vis": {

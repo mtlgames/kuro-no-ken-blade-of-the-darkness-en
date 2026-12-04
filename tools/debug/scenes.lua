@@ -139,5 +139,19 @@ for c in ("06blk00a"):gmatch(".") do book_evt[#book_evt + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0x5e, 0x53 }) do book_evt[#book_evt + 1] = v end
 add("book_blk", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = book_evt,
   settle = 1400, shots = 100 })
+-- Library book title (issue #2, v1.3 follow-up): the 2nd-floor "Conqueror and the Empress" title block at
+-- 06BLK00A 0x880 is `3b <title>` + `39` (show with a width measurement). A wrapped English title is the one place
+-- the measured x/y went wrong, so this scene stops on the title page: 2 lines, left-aligned at the box's top
+-- (the JP title is a single centred line).
+local book_title = { 0x36, 0, 0, 0x50, 0x02 }
+for c in ("06blk00a"):gmatch(".") do book_title[#book_title + 1] = c:byte() end
+for _, v in ipairs({ 0, 0x06, 0x80, 0x58 }) do book_title[#book_title + 1] = v end
+add("book_title", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = book_title,
+  settle = 1400, shots = 100 })
+-- The real area-entry banner (issue #2, v1.3 follow-up): 06BLK 0x1db -> 99CMN 0x4012 (the plate) + the area name
+-- + `ff 06` (draw with x/y cleared, so the name's `\x` lead is what centres it). This is the path the player sees
+-- entering Balkrutha; banner_blk draws the plate from a synthetic `39` show instead.
+add("banner_entry", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = 0x1db,
+  settle = 700, shots = 100 })
 S.order = ORDER
 return S

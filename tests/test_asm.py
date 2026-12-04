@@ -21,10 +21,10 @@ GP, HALF, RET = 0x800882DC, 0x80150010, 0x80001000
 ASCII_GLYPH, BUF = 0x80060080, 0x80156800
 
 
-def patched(tmp_path):
+def patched(tmp_path, name="vis_ascii.asm"):
     exe = tmp_path / "SLPS_010.30"
     shutil.copy(EXE, exe)
-    subprocess.run([str(ARMIPS), str(ROOT / "tools" / "asm" / "vis_ascii.asm"), "-strequ", "EXE", str(exe),
+    subprocess.run([str(ARMIPS), str(ROOT / "tools" / "asm" / name), "-strequ", "EXE", str(exe),
                     "-erroronwarning"], check=True, capture_output=True)
     return exe.read_bytes()
 
@@ -71,6 +71,25 @@ def test_vis_ascii_glyph_matches_half_width_font(tmp_path):
         assert got[:32] == bytes(want), hex(code)
         assert got[32:] == b"\xaa" * 32                    # nothing written past the 32-byte cell
     assert any(run_glyph(exe, 0x41)[:30])
+
+
+@need
+def test_msgwin_wrapped_line_starts_at_the_box_origin(tmp_path):
+    """Issue #2: a message whose first line ends in \n must start at the box's text origin (x = y = 0), not
+    inherit the previous message's x/y (a wrapped book title drew one char left and low in the box)."""
+    from unicorn import mips_const as m
+    mu = uc(patched(tmp_path, "msgwin.asm"))
+    fp = 0x80100000
+    mu.mem_write(P(fp + 0x28), struct.pack("<I", 0))          # saved fp
+    mu.mem_write(P(fp + 0x2C), struct.pack("<I", RET))        # saved ra
+    mu.mem_write(P(0x80088CA0), struct.pack("<h", 111))      # the previous message's x
+    mu.mem_write(P(0x80088CA4), struct.pack("<h", 21))       # ...and y
+    mu.reg_write(m.UC_MIPS_REG_SP, fp)
+    mu.reg_write(m.UC_MIPS_REG_FP, fp)
+    mu.emu_start(0x800547EC, RET, count=100)
+    assert mu.reg_read(m.UC_MIPS_REG_PC) == RET
+    assert struct.unpack("<h", bytes(mu.mem_read(P(0x80088CA0), 2)))[0] == 0
+    assert struct.unpack("<h", bytes(mu.mem_read(P(0x80088CA4), 2)))[0] == 0
 
 
 @need

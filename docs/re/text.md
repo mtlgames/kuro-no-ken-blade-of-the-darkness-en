@@ -40,11 +40,16 @@ Bytecode interpreted by the EXE; gcc -O0, easy to read. Slot bases: 0 (area disp
 - **Message window x and the display ops** (read off 0x80054f8c / 0x800546b8, issue #2): `3b` only appends to the
   buffer (0x80090348, 512 bytes, write pointer 0x80088c9c); `37` = show with x/y cleared, `39` = show with x/y
   from a width measurement, `38` = clear. Each show resets the buffer. The measurement walks the string and
-  stops at the first `\f` (computes `x = wrap*12/2 - width/2`) **or at a `\n`, where it returns leaving x as the
-  previous message set it** - which is why the JP got away with wrapping only where the box x did not matter, and
-  why our wrapped English appeared at the previous message's x. `tools/asm/msgwin.asm` makes `\n` take the `\f`
-  path. Window geometry is table entry `0x80080270 + id*20` (u16 x, y, w, h, ?, ?, wrap, lines, ?, ?) where
-  `wrap` is the text width in 12 px units; id 2 = the area-name plate, 0 = the big message box.
+  stops at the first `\f` (x = `wrap*12/2 - width/2`, y = `height/2 - 6`: the JP's single centred line) **or at a
+  `\n`, where the original returns leaving x/y as the previous message set them** - fine for the JP, whose
+  one-line ops start at the x=0 `37` left, but our English is one block that wraps, so a wrapped book title
+  inherited the last message's x and hung low in the box. `tools/asm/msgwin.asm` makes `\n` set x = y = 0 (the
+  box's text origin, the same state a `37` leaves) and return; the 5 instructions sit in the padding after
+  0x800691e4 (nothing branches there). Window geometry is table entry `0x80080270 + id*20`
+  (u16 x, y, w, h, ?, ?, wrap, lines, ?, ?) where `wrap` is the text width in 12 px units; id 2 = the area-name
+  plate, 0 = the big message box. The `\x<decimal>` escape adds to x (`addu s4, s4, v0` at 0x80051c80), and
+  `ff 06` (= `37`) draws with x/y cleared, so a place-name banner is centred by its own `\x` lead: insert recomputes
+  it for the 272 px English plate (`insert.banner_lead`), where the JP's value was the 132 px JP text width.
 - Inline text means a longer line shifts every later byte: `tools/scn.py rebuild()` re-lays the file (ops in
   address order, gaps verbatim), relocates every address operand and every data-table u16 that points at a
   moved block, and `tests/test_extract.py::test_rebuild_relocates` proves the result still walks cleanly.

@@ -396,9 +396,9 @@ def check_unit(u, en, rows):
     elif form in ("banner", "choice", "item"):
         # full glossary names (D4): runs longer than their JP bytes need the data run / pool relocated and
         # item lists over 18 need the list window widened (phase 7); the hard cap is what a screen line holds.
-        # banner: the area-name plate (272 px wide since tools/asm/plate.asm) holds 28 chars on one line, and
-        # the renderer centres a message from the width of its first line - a wrapped (2-line) banner keeps the
-        # previous message's x and lands off the plate (issue #2), so 28 is a hard cap, not a warn.
+        # banner: the area-name plate (272 px wide since tools/asm/plate.asm) holds 28 chars on one line, and the
+        # banner is drawn as one line in the plate (`ff 06`; insert recomputes its `\x` centring lead), so 28 is a
+        # hard cap, not a warn: a second line would sit outside the 24 px plate.
         hard = {"banner": 28, "choice": 32, "item": 22}[form]
         if len(plain) > hard:
             errs.append(f"{len(plain)} chars > {hard} ({form})")
