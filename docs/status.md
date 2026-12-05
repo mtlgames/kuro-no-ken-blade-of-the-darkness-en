@@ -2,6 +2,16 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **v1.5 published 2026-12-05 (user asked), issue #3:** both reported items fixed (mechanisms in the two bullets
+  below). Release [v1.5](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.5) with
+  `KuroNoKen_EN_v1.5.zip` (5,492,281 B, SHA-1 `fd4a54ad..`). Gates on this build: 44 tests, lint 0 errors, extract
+  12,050 strings / 0 problems, smoke ok, fresh cold-boot tour 171/171 proofs (2 new scenes `bar_caius`/`bar_girl`),
+  visual gate 176/176 (both new sheets verdicted `i5_000.tsv`; nothing else changed), story 12/12 (c01 + c04
+  re-checked after the text change, `i5_recheck.tsv`), polish 0 unticked, patch re-applied = build. Patch
+  `KuroNoKen_EN_v1.5.xdelta` SHA-1 `239c8824dd8814c3331509bab9b48033566a009b`; patched .bin size 387,404,976 CRC32
+  `ad635064` SHA-1 `df2bf603213d90dd16c9b843376bf0b27ae1ccfd`. Still owed (not a release gate): an in-game shot of
+  the fixed victory banner.
+
 - **Issue #3 (2026-12-05, fixed; not released):** the bar's Caius label read "Caius / Girl" and the girl's own
   label was blank. Cause: `batches.units()` treated a label as continuous with the next line when only 4 bytes
   separated them, so 06BLK02B:395 `カイエス\n` (its block ends in `04`) and :3a3 `娘\n` became ONE unit; the
@@ -18,9 +28,10 @@ Updated at the end of every session. Keep it to what the next session needs; his
 - **Issue #3, EXP spacing (2026-12-05, fixed; in-game shot still owed):** the victory banner read
   "Caiusis18pts of EXP gained." The EXE builds the line by strcat: `<name>` + 0x79000 `は ` + `<number>` + 0x16a4
   `pts の経験値を得た` (`0x8005d354`: strcat jal 0x80011f3c at file 0x4db58 / 0x4db68). Our 0x79000 was `is`
-  (both spaces dropped), so name and number ran together. Now ` is ` (the JP's own trailing space is layout);
-  `check_unit` allows a trailing space only when the JP has one. Verified in the built EXE: `" is \x00"` packs at
-  file 0x78ff8 with the code's lui/addiu rewritten to it (test
+  (both spaces dropped), so name and number ran together. Now 0x79000 ` gained ` and 0x16a4 `pts of EXP.` ->
+  "Caius gained 18pts of EXP." (the story re-check rejected "Caius is 18pts of EXP gained.": は is not a copula
+  and 0x16a4 already carries the verb). `check_unit` allows a trailing space only when the JP has one. Verified in
+  the built EXE: `" gained \x00"` packs at file 0x78ff8 with the code's lui/addiu rewritten to it (test
   `test_english_build.py::test_exp_suffix_keeps_the_space_on_both_sides`). Not seen on screen yet: the reachable
   QA fights at the new-game state either cannot be won (21KTI random encounter: enemies with 1782 HP, the party
   hits for ~300 - the fight never ends) or cannot be started from the idle loop (the 03YSK01A Zephudol fight).

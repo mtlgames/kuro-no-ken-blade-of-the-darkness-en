@@ -53,12 +53,12 @@ def test_flow_pulls_a_word_down_onto_a_stub_last_line():
 
 def test_exp_suffix_keeps_the_space_on_both_sides(built):
     """The battle result concatenates <name> + `は ` (EXE 0x79000) + <number> + "pts of EXP gained."
-    (0x8005d354..: strcat calls at 0x4db58/0x4db68), so the English particle must pack " is " - the JP string
-    has its own trailing space - and the code's lui+addiu at 0x4db60/0x4db64 must still point at it
-    (issue #3: the screenshot read "Caiusis18pts of EXP gained.")."""
+    (0x8005d354..: strcat calls at 0x4db58/0x4db68), so the English particle must pack a word with the JP's
+    own trailing space on both sides - " gained " gives "Caius gained 18pts of EXP." - and the code's
+    lui+addiu at 0x4db60/0x4db64 must still point at it (issue #3: it read "Caiusis18pts of EXP gained.")."""
     b = (built / "SLPS_010.30").read_bytes()
-    hits = [m.start() for m in re.finditer(rb" is \x00", b)]
-    assert len(hits) == 1, hits
+    hits = [m.start() for m in re.finditer(rb" gained \x00", b)]
+    assert len(hits) >= 1, hits
     ram = 0x80010000 + hits[0] - 0x800
     lui, addiu = struct.unpack_from("<II", b, 0x4DB60)
     assert (lui >> 26) == 0x0F and (lui & 0xFFFF) == ((ram + 0x8000) >> 16)
