@@ -2,7 +2,15 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issues #4 + #5 (2026-12-06, fixed; not released):** three insert bugs, all in `tools/insert.py`.
+- **v1.6 published 2026-12-06 (user asked), issues #4 + #5:** release
+  [v1.6](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.6) with
+  `KuroNoKen_EN_v1.6.zip` (5,530,848 B, SHA-1 `6917ea5b..`). Gates: 47 tests, lint 0 errors, extract 12,050 / 0
+  problems, smoke ok, fresh cold-boot tour (179 sheets: 3 new, 24 re-shot), visual gate 179/179 (`i45_000.tsv`,
+  `i45_001.tsv`; its 2 cosmetic one-word-last-line notes, book_title + statue_mage, passed in `i45_lead.tsv` under
+  the STUB = 6 rule), story 12/12 (no `en` text changed), polish 0 unticked. Patch `KuroNoKen_EN_v1.6.xdelta`
+  SHA-1 `4d7f6855eeb0c1e6a7e46a443b888721ff0e22d6`; patched .bin size 387,407,328 CRC32 `5fc108b2` SHA-1
+  `5851a86ff9916b3c6a7b3b8ab6745ba134cfb1a2`.
+- **Issues #4 + #5 (2026-12-06, fixed in v1.6):** three insert bugs, all in `tools/insert.py`.
   *#4 Mage (15MKR01B:1635)*: a label op kept at its JP byte length was space padded AFTER its `\n`
   (`Mage\n    `), so the next line started 4 cells in and the game hard-wrapped it mid-word. `pad()` now puts the
   spaces before trailing `\n`/`\f`; 3 sites changed (this one, 05SKS04 + 27KKI01 `Caius`).
