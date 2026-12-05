@@ -159,10 +159,11 @@ LEAD = re.compile(r"^(?:\\[a-zA-Z]\d*|\[[0-9A-Fa-f]{2,4}\])+")
 TRAIL = re.compile(r"(?:\\[a-zA-Z]\d*|\[[0-9A-Fa-f]{2,4}\])+$")
 
 
-def flow(text, line):
-    """Lay English words out the way the field box shows them, starting on page line `line`.
-    -> (text with \\n / \\f breaks, line the last word sits on)."""
-    parts, cur = [], ""
+def flow(text, line, col=0):
+    """Lay English words out the way the field box shows them, starting on page line `line` at column `col` (the
+    JP op before ended mid-line: 26KKR02A 「その通り・・・ + 　剣士カイエスよ、, issue #4).
+    -> (text with \\n / \\f breaks, line the last word sits on, its column)."""
+    parts, cur = [], "\0" * col       # placeholder for what is already on the line; stripped below
 
     def room():
         return MSG_LAST if line == PAGE - 1 else MSG_W
@@ -196,8 +197,11 @@ def flow(text, line):
         parts[-3], parts[-1] = head, f"{word} {parts[-1]}"
     if len(parts) > 2 and len(parts[-1]) < STUB:
         WIDOWS.append(text)
+    out = "".join(parts)
+    if col:                             # joined to the text before with a space, or broken to the next line
+        return out[col:], line, len(parts[-1])
     # a leading space survives: the text follows an engine-printed name on the same line (99CMN "<item> obtained.")
-    return (" " if text[:1] == " " else "") + "".join(parts), line
+    return (" " if text[:1] == " " else "") + out, line, len(parts[-1])
 
 
 def banner_lead(lead, line):
@@ -210,17 +214,17 @@ def banner_lead(lead, line):
     return "\\x%d" % max(0, (PLATE_W - 8 * len(line)) // 2 - PLATE_INSET)
 
 
-def unit_text(u, by_id, line):
-    """The English a SCN unit writes (JP lead/trail escapes re-attached) and the page line after it."""
+def unit_text(u, by_id, line, col=0):
+    """The English a SCN unit writes (JP lead/trail escapes re-attached), the page line and column after it."""
     first, last = by_id[u["ids"][0]], by_id[u["ids"][-1]]
     lead, trail = LEAD.match(first["jp"]), TRAIL.search(last["jp"])
     lead, trail = lead.group(0) if lead else "", trail.group(0) if trail else ""
-    body, line = flow(text_of(first, False), line)
+    body, line, col = flow(text_of(first, False), line, 0 if lead else col)
     if first["jp"].startswith("\\x"):               # place-name banner (batches: form \x..., one line)
         lead = banner_lead(lead, body.split("\\n")[0])
     for code in re.findall(r"\\[nf]", trail):
-        line = 0 if code == "\\f" else (line + 1) % PAGE
-    return lead + body + trail, line
+        line, col = 0 if code == "\\f" else (line + 1) % PAGE, 0
+    return lead + body + trail, line, col
 
 
 def msg_span(b, e):
@@ -324,7 +328,7 @@ def scn_place(b, base, units, by_id, name, extra_refs=(), cap=None):
     (one `3b` per line, a display op between the groups), which is how a book's 2nd page reaches the screen:
     with all of the text in op 1 the next display ran on an empty buffer and the page was lost (issue #2)."""
     notes = []
-    spans, text_at, line, n = {}, {}, 0, 0
+    spans, text_at, line, col, n, end = {}, {}, 0, 0, 0, None
     for u in units:
         ops = [msg_span(b, by_id[i]) for i in u["ids"]]
         ops = [sp for sp in ops if sp]
@@ -332,7 +336,9 @@ def scn_place(b, base, units, by_id, name, extra_refs=(), cap=None):
             spans[sp] = b""
         if not ops or not text_of(by_id[u["ids"][0]], False):
             continue                    # data runs (choice options): choices(); empty JP
-        text, line = unit_text(u, by_id, line)
+        # the column carries only into the op right after: anything between may close or redraw the box
+        text, line, col = unit_text(u, by_id, line, col if ops[0][0] == end else 0)
+        end = ops[-1][1]
         raw = encode(text, "scn")
         groups = []                     # ops with no display op between them show one screen together
         for sp in ops:
@@ -433,9 +439,11 @@ def common_refs(ents):
 
 
 def pad(raw, budget, kind):
-    """Exactly `budget` bytes holding `raw`, space padded: the site keeps its length and its own NUL terminator."""
+    """Exactly `budget` bytes holding `raw`, space padded: the site keeps its length and its own NUL terminator.
+    The spaces go before trailing breaks: after a `\\n` they indented the next line (issue #4, `Mage\\n    `)."""
     cut = fit(raw, budget, kind)
-    return cut + b" " * (budget - len(cut))
+    brk = len(re.search(rb"(?:\\[nf])*$", cut)[0])
+    return cut[:len(cut) - brk] + b" " * (budget - len(cut)) + cut[len(cut) - brk:]
 
 
 def pool_insert(b, entries, kind, marker):
@@ -535,6 +543,7 @@ SMX_REC, SMX_STEP = 0x58, 0x50      # SMX records: 0x50 bytes from 0x58, u16 nam
 
 def smx_insert(b, entries):
     """SMX (items, techniques): rebuild the string pool with the English and remap the records' u16 offsets."""
+    import batches
     import extract
     pool = extract.pool_start(b, "smx")
     by_ptr = {int(e["ptr"], 16): e for e in entries}
@@ -542,7 +551,12 @@ def smx_insert(b, entries):
     for seg in b[pool:].split(b"\0"):
         e = by_ptr.get(p)
         where[p] = len(new)
-        new += (encode(text_of(e, False), "smx") if e and text_of(e, False) else seg) + b"\0"
+        text = text_of(e, False) if e else ""
+        name, off = e["id"].split(":") if e else ("", "0")
+        if "\\" not in text and int(off, 16) >= batches.DESC_FROM.get(name, 1 << 30):
+            # a description: the renderer only wraps at ~32 chars, past the 22-char shop box (issue #5)
+            text = "\\n".join(batches.wrap(text, batches.WIDTH["desc"]))
+        new += (encode(text, "smx") if text else seg) + b"\0"
         p += len(seg) + 1
     del new[-1]                         # split() gave one segment after the pool's last NUL
     notes = []

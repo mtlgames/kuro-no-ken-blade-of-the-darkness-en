@@ -54,6 +54,9 @@ add("menu_equip_list", town({ keys = "6 cross;60 -;" .. MENU.equip .. "6 circle;
   settle = 1000 }))
 -- Shops and inn of 02OLB01 (map script jump table 0x2042..: 0x38d6 inn, 0x39a0 item shop)
 add("shop_items", town({ run = 0x39a0, keys = "6 circle;120 -", keys_at = 650, settle = 900, shots = 100 }))
+-- issue #5: past the greeting into Buy, so the list and the shop description box (x 22..209, 22 chars x 2) show
+add("shop_desc", town({ run = 0x39a0, keys = "6 circle;120 -;6 circle;120 -;6 circle;120 -", keys_at = 650,
+  settle = 1300, shots = 100 }))
 add("inn", town({ run = 0x38d6, keys = "6 circle;120 -", keys_at = 650, settle = 900, shots = 100 }))
 -- A choice window (op 7d at 07CSL05B 0x033d, options = data run 0xde5..): the event runs by itself on entry at
 -- this progress; 7 pages (\f + op 37) come before the choice, which then stays open for the proof (width gate).
@@ -162,6 +165,19 @@ for c in ("06blk02b"):gmatch(".") do girl_evt[#girl_evt + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0xbf, 0x50 }) do girl_evt[#girl_evt + 1] = v end
 add("bar_girl", { area = "06blk", vars = { [0x88] = 1 }, flags = { [2] = 1 }, run = true, inject = girl_evt,
   settle = 900, shots = 100 })
+-- Issue #4: a label padded to its JP byte length (`Mage\n    ` indented the next line) and a line the JP continues
+-- across two ops (26KKR02A 「その通り・・・ + 　剣士カイエスよ、). Same inject: load the event script, jump to the
+-- `7e` portrait op before the label (15MKR01B 0x1626 Mage at the statue, 26KKR02A 0x3a7 Vii in the cave).
+local function evt(script, at)
+  local t = { 0x36, 0, 0, 0x50, 0x02 }
+  for c in script:gmatch(".") do t[#t + 1] = c:byte() end
+  for _, v in ipairs({ 0, 0x06, (0x5000 + at) % 256, math.floor((0x5000 + at) / 256) }) do t[#t + 1] = v end
+  return t
+end
+add("statue_mage", { area = "15mkr", vars = { [0x91] = 2 }, flags = { [2] = 1 }, run = true, loop = 0x196, inject = evt("15mkr01b", 0x1626),
+  settle = 900, shots = 100 })
+add("cave_vii", { area = "26kkr", vars = { [0x9c] = 1 }, flags = { [2] = 1 }, run = true,
+  inject = evt("26kkr02a", 0x3a7), settle = 900, shots = 100 })
 -- The real area-entry banner (issue #2, v1.3 follow-up): 06BLK 0x1db -> 99CMN 0x4012 (the plate) + the area name
 -- + `ff 06` (draw with x/y cleared, so the name's `\x` lead is what centres it). This is the path the player sees
 -- entering Balkrutha; banner_blk draws the plate from a synthetic `39` show instead.

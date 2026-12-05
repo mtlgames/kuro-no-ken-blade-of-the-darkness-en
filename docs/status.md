@@ -2,6 +2,21 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issues #4 + #5 (2026-12-06, fixed; not released):** three insert bugs, all in `tools/insert.py`.
+  *#4 Mage (15MKR01B:1635)*: a label op kept at its JP byte length was space padded AFTER its `\n`
+  (`Mage\n    `), so the next line started 4 cells in and the game hard-wrapped it mid-word. `pad()` now puts the
+  spaces before trailing `\n`/`\f`; 3 sites changed (this one, 05SKS04 + 27KKI01 `Caius`).
+  *#4 Vii (26KKR02A:3c1+3d4)*: the JP continues one line across two ops (`「その通り・・・` + `　剣士カイエスよ、`),
+  and `flow()` started the 2nd unit at column 0 -> a 39-char line. `flow()`/`unit_text()` now carry the column,
+  only into the op directly after (every non-adjacent case is a choice prompt or banner: the box closes). That was
+  the only such pair in the script. *#5*: SMX descriptions had no line breaks; the renderer wraps only at ~32
+  chars, past the 22-char shop box. `smx_insert` now wraps a description at 22 with `\n` (`batches.wrap`, the lint's
+  own rule; entries with their own JP escapes are kept as written). Built SCN diff vs before: exactly those 4
+  strings; all 750 SMX strings fit 22 x 2. Tests: 3 new in `test_english_build.py`. New tour scenes
+  `statue_mage` (warp.lua got a `loop` override: 15MKR's idle loop body is 0x50 bytes), `cave_vii`, `shop_desc`.
+  Proofs: `work/qa/i45/{statue_mage,cave_vii}/proof.png`, `work/qa/i5_shop/shop_desc/proof.png` (QA build with the
+  chestguard text on Herb). Next release needs a fresh tour + verdicts for the 3 new scenes.
+
 - **v1.5 published 2026-12-05 (user asked), issue #3:** both reported items fixed (mechanisms in the two bullets
   below). Release [v1.5](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.5) with
   `KuroNoKen_EN_v1.5.zip` (5,492,281 B, SHA-1 `fd4a54ad..`). Gates on this build: 44 tests, lint 0 errors, extract

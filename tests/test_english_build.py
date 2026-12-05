@@ -47,8 +47,30 @@ def test_english_build_passes_every_gate(built):
 
 def test_flow_pulls_a_word_down_onto_a_stub_last_line():
     """02OLB01:90d ended `...was\\nI?"` (greedy wrap); same line count, so the page breaks do not move."""
-    text, line = insert.flow('"...So I was your decoy, was I?"', 1)
-    assert text == '"...So I was your decoy,\\nwas I?"' and line == 2
+    text, line, col = insert.flow('"...So I was your decoy, was I?"', 1)
+    assert text == '"...So I was your decoy,\\nwas I?"' and line == 2 and col == 7
+
+
+def test_flow_continues_a_line_the_op_before_left_open():
+    """Issue #4: 26KKR02A `"Just so...` (no break in the JP) + the next op's English ran 39 chars on one line."""
+    text, line, col = insert.flow("Caius the swordsman, if you turn back now and leave this land,", 1, 11)
+    assert text == " Caius the\\nswordsman, if you turn back\\nnow and leave this land," and (line, col) == (3, 24)
+    assert insert.flow("swordsman", 1, 25)[0] == "\\nswordsman"     # no room left: the word starts the next line
+
+
+def test_pad_keeps_a_trailing_break_last():
+    """Issue #4: `Mage\\n` padded to the JP's 8 bytes was `Mage\\n    `, which indented the next line."""
+    assert insert.pad(b"Mage\\n", 10, "scn") == b"Mage    \\n"
+    assert insert.pad(b"Hi", 4, "scn") == b"Hi  "
+
+
+def test_shop_descriptions_break_at_the_box_width(built):
+    """Issue #5: the renderer wraps a description only at ~32 chars, past the 22-char shop box."""
+    smx = members(built / "SYS.MPS")["ITEM.SMX"]
+    assert b"A chestguard studded\\nwith plain crystals." in smx
+    for s in smx.split(b"\0"):
+        if s.isascii() and b"\\" in s:
+            assert all(len(x.rstrip()) <= 22 for x in re.split(rb"\\[nf]", s)), s
 
 
 def test_exp_suffix_keeps_the_space_on_both_sides(built):

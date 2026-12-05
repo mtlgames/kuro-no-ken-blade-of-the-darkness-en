@@ -154,7 +154,7 @@ L.on_frame(function(n)
            and a - (rd(b + 6) + rd(b + 7) * 256) < 16 then hit = a; break end   -- loops back to itself
         if not alt and rd(b) == 0x55 and rd(b + 1) == 0x06 and rd(b + 2) + rd(b + 3) * 256 == a then alt = a end
       end
-      hit = hit or alt
+      hit = sc.loop or hit or alt   -- loop = the 55's offset, for a loop with a longer body (15MKR 0x196 -> 0x146)
       -- run = true with inject = {bytes}: put those ops there instead (e.g. ff 27 00 <vis> 00 03 = play a VIS)
       -- (followed by a jump back to the loop's 55)
       local code = sc.inject or { 0x06, sc.run % 256, math.floor(sc.run / 256) }
