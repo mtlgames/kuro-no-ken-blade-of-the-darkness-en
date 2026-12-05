@@ -148,6 +148,20 @@ for c in ("06blk00a"):gmatch(".") do book_title[#book_title + 1] = c:byte() end
 for _, v in ipairs({ 0, 0x06, 0x80, 0x58 }) do book_title[#book_title + 1] = v end
 add("book_title", { area = "06blk", vars = { [0x88] = 0 }, flags = { [2] = 1 }, run = true, inject = book_title,
   settle = 1400, shots = 100 })
+-- Bar speaker label (issue #3): 06BLK02B 0x5310 calls the Caius label block at 0x538f (`7e d\kies_m5` + `3b
+-- カイエス\n`) and then shows his line at 0x531c. Load the event script into slot 0x5000 and jump there, the way
+-- the bar scene's own flow does (book_blk / palman_label use the same inject). Proof = the label line + his line.
+local bar_evt = { 0x36, 0, 0, 0x50, 0x02 }
+for c in ("06blk02b"):gmatch(".") do bar_evt[#bar_evt + 1] = c:byte() end
+for _, v in ipairs({ 0, 0x06, 0x10, 0x53 }) do bar_evt[#bar_evt + 1] = v end
+add("bar_caius", { area = "06blk", vars = { [0x88] = 1 }, flags = { [2] = 1 }, run = true, inject = bar_evt,
+  settle = 900, shots = 100 })
+-- The girl's label block (06BLK02B 0x53a1, a bare `3b 娘\n` after a 04 return): the sentence at 0x50c2 follows it.
+local girl_evt = { 0x36, 0, 0, 0x50, 0x02 }
+for c in ("06blk02b"):gmatch(".") do girl_evt[#girl_evt + 1] = c:byte() end
+for _, v in ipairs({ 0, 0x06, 0xbf, 0x50 }) do girl_evt[#girl_evt + 1] = v end
+add("bar_girl", { area = "06blk", vars = { [0x88] = 1 }, flags = { [2] = 1 }, run = true, inject = girl_evt,
+  settle = 900, shots = 100 })
 -- The real area-entry banner (issue #2, v1.3 follow-up): 06BLK 0x1db -> 99CMN 0x4012 (the plate) + the area name
 -- + `ff 06` (draw with x/y cleared, so the name's `\x` lead is what centres it). This is the path the player sees
 -- entering Balkrutha; banner_blk draws the plate from a synthetic `39` show instead.

@@ -22,6 +22,8 @@ import sys
 import textwrap
 from pathlib import Path
 
+import sctext
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "script"
 TL = ROOT / "work" / "tl"
@@ -72,6 +74,11 @@ def is_name(e, nxt):
     return not (nxt["jp"].startswith("（") and (text.startswith("《") or "の" in text))
 
 
+def is_label(e):
+    """A bare speaker label (`カイエス\\n`), whether or not a speech follows it."""
+    return sctext.name_line(e["jp"]) and bool(NAME_RE.match(e["jp"][:-2]))
+
+
 def units():
     """Every translation unit in story-file order: dicts with id, ids, file, form, speaker (JP), jp, limit."""
     res = []
@@ -120,6 +127,11 @@ def units():
                 if prev is not None:
                     gap = int(e["ptr"], 16) - (int(prev["ptr"], 16) + prev["len"])
                     if prev["jp"].endswith("\\f") or not tail(prev["jp"]) or gap > 4 or not tail(e["jp"]):
+                        close(e)
+                    elif box and len(box) == 1 and is_label(box[0]) and not e["speaker"]:
+                        # a label with an op between it and this line: the op is the block's `04` return, so
+                        # the label is a block of its own (06BLK02B 395 カイエス, 04, 3a3 娘 - two speakers,
+                        # not one two-line label; two adjacent labels stay one box: 06BLK02E 93f + 94c)
                         close(e)
                 box.append(e)
                 prev = e
@@ -342,6 +354,8 @@ def check_unit(u, en, rows):
         return errs, warns              # kept as the JP on purpose (memcard titles: full-width roman already)
     if re.match(r"[をはがの]", u["jp"]) or u["jp"][:1] == " ":
         en = en[1:] if en[:2] != "  " and en[:1] == " " else en   # suffix after an engine-printed name: one space
+    if u["jp"].endswith(" ") and en.endswith(" ") and not en.endswith("  "):
+        en = en[:-1]    # the JP's own trailing space separates it from the engine-printed number (SLPS 0x79000)
     if u["speaker"] and u["jp"].startswith(u["speaker"] + " / ") and en.count("\\n") == 1 \
             and "\\" not in en.replace("\\n", ""):
         en = en.replace("\\n", " ")     # unit opening with a speaker label: the label line ends in \n

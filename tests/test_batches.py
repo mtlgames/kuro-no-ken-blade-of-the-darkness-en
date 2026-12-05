@@ -26,6 +26,15 @@ def test_box_members_hold_no_english():
             assert not idx[eid]["en"], eid
 
 
+def test_label_blocks_split_at_a_return_but_keep_a_two_line_label():
+    """Two speakers' labels are two units when a `04` return sits between them (issue #3), while two
+    adjacent label lines (no op between them) are one two-line label and stay one unit."""
+    units = {u["id"]: u for u in batches.units()}
+    assert units["06BLK02B:395"]["ids"] == ["06BLK02B:395"]
+    assert units["06BLK02B:3a3"]["ids"] == ["06BLK02B:3a3"]
+    assert units["06BLK02E:93f"]["ids"] == ["06BLK02E:93f", "06BLK02E:94c"]
+
+
 def test_pages():
     pg = batches.pages("word " * 40, True)
     assert len(pg[0]) == 3 and all(len(p) <= 4 for p in pg)
@@ -42,6 +51,15 @@ def test_check_unit():
     assert not errs
     errs, _ = batches.check_unit(u, 'a\\nb  c', rows)
     assert len(errs) >= 2
+
+
+def test_suffix_may_keep_the_space_the_jp_puts_around_the_number():
+    """`は ` (SLPS 0x79000) is printed as "<name>は <number>pts ...": the English needs both spaces
+    (issue #3: " is " -> "Caius is 18pts of EXP gained.")."""
+    u = dict(id="x", speaker="", form="menu", limit=6, jp="は ")
+    assert not batches.check_unit(u, " is ", [])[0]
+    v = dict(u, jp="は")            # the JP has no trailing space: the English must not add one
+    assert any("space" in e for e in batches.check_unit(v, " is ", [])[0])
 
 
 def test_glossary_gate():

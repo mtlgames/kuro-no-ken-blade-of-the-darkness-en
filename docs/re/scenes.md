@@ -104,7 +104,9 @@ gp+0xcb0 of a table of n offsets (`gp+0xcb0 >= n` skips the op), `05 <u8>` 2 byt
 AI ops seen with talk (C021_X10, the Zephudol fight 06BLK04 0x32ba): op 0 (0x68e, 4 party lines, picked by
 gp+0xcb0) needs h[0x8008905e] < 2 and h[0x800890b8] == 5; op 3 (0x792, Zephudol's "Not bad, huh?") needs
 gp+0xc6e (0x80088f4a) == 1 and h[0x8008905e] == 3 (3 = the fight's running phase); op 4 (0x860) needs actor 0
-(pointer table 0x80094dd8: party 0x800945f0 / 0x8009470c / 0x80094828, enemies 0x80094944..; u32 HP at +0x14) at
+(pointer table 0x80094dd8: party 0x800945f0 / 0x8009470c / 0x80094828, enemies 0x80094944..; u16 HP cur at
++0x14 and max at +0x18 - the "u32 HP" reading mixed the two u16 fields; the enemy of a 2-member party sits in
+slot 2, 0x80094828, not slot 3) at
 HP 0 (op 4 seen in-game 2026-11-02, scene `battle_talk_ko`; the earlier note here said Kaies, who is not in this
 fight - the fight's two live party records are max 240 and 192 HP). gp+0xc6e is cleared at battle init (0x8003c1c8)
 and set elsewhere (writer not found); the scene holds it at 1. Earlier runs saw no line because they pinned the

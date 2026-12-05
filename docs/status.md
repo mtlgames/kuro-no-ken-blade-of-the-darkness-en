@@ -2,6 +2,34 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issue #3 (2026-12-05, fixed; not released):** the bar's Caius label read "Caius / Girl" and the girl's own
+  label was blank. Cause: `batches.units()` treated a label as continuous with the next line when only 4 bytes
+  separated them, so 06BLK02B:395 `カイエス\n` (its block ends in `04`) and :3a3 `娘\n` became ONE unit; the
+  translator wrote "Caius / Girl" into 395 and 3a3 stayed a `box` entry, so the game drew the merged line for
+  Caius and nothing for the girl. Fix: a label closes its own box when an op (the `04` return) sits between it and
+  the next line (`tools/batches.py units`, test `test_label_blocks_split_at_a_return_but_keep_a_two_line_label`);
+  adjacent labels (no op between, 06BLK02E:93f+94c = name + role) stay one two-line unit, as before. Text:
+  395 `Caius`, 3a3 `Girl` (glossary speaker label). Verified cold-ish with new scenes `bar_caius` (06BLK02B 0x5310
+  -> label block 0x538f + the line) and `bar_girl` (0x50bf -> 0x53a1): `work/qa/i3b_caius/proof.png`,
+  `i3b_girl/proof.png`; JP for comparison `work/qa/i3_orig/proof.png`, `i3_orig_girl/proof.png`. The reporter's
+  DuckStation .sav cannot be loaded by PCSX-Redux (and the attached .mcd is past the fight), so the bar scene was
+  reached with the debug tool instead. The tour now has 2 more scenes, so the next release needs a fresh tour +
+  verdicts for them.
+- **Issue #3, EXP spacing (2026-12-05, fixed; in-game shot still owed):** the victory banner read
+  "Caiusis18pts of EXP gained." The EXE builds the line by strcat: `<name>` + 0x79000 `は ` + `<number>` + 0x16a4
+  `pts の経験値を得た` (`0x8005d354`: strcat jal 0x80011f3c at file 0x4db58 / 0x4db68). Our 0x79000 was `is`
+  (both spaces dropped), so name and number ran together. Now ` is ` (the JP's own trailing space is layout);
+  `check_unit` allows a trailing space only when the JP has one. Verified in the built EXE: `" is \x00"` packs at
+  file 0x78ff8 with the code's lui/addiu rewritten to it (test
+  `test_english_build.py::test_exp_suffix_keeps_the_space_on_both_sides`). Not seen on screen yet: the reachable
+  QA fights at the new-game state either cannot be won (21KTI random encounter: enemies with 1782 HP, the party
+  hits for ~300 - the fight never ends) or cannot be started from the idle loop (the 03YSK01A Zephudol fight).
+  A victory shot needs a mid-game save or a stat cheat.
+- **HP record layout corrected (2026-12-05):** battle actor records are u16 HP cur at +0x14, max +0x18, MP
+  +0x1c/+0x20 (the old "u32 HP" note made `pin_hp.lua` pin garbage and the party died in every QA fight). The
+  enemy of a 2-member party is slot 2 (0x80094828), not slot 3. `pin_hp.lua` now uses u16 and has `KILL` (zero the
+  non-party records) for reaching a result screen.
+
 - **v1.4 published 2026-12-05 (user asked), issue #2 follow-up:** both v1.3 reports fixed (mechanism below).
   Release [v1.4](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.4) with
   `KuroNoKen_EN_v1.4.zip` (5,492,267 B, SHA-1 `5c9e0638..`). Release gates on this build: 41 tests, lint 0 errors,

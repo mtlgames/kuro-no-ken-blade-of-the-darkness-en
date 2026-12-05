@@ -292,7 +292,7 @@
    "ptr": "0x395",
    "len": 10,
    "jp": "カイエス\\n",
-   "en": "Caius / Girl",
+   "en": "Caius",
    "max": 10,
    "lines": 1,
    "speaker": "",
@@ -305,13 +305,13 @@
    "ptr": "0x3a3",
    "len": 4,
    "jp": "娘\\n",
-   "en": "",
+   "en": "Girl",
    "max": 4,
    "lines": 1,
    "speaker": "",
    "kind": "scn",
-   "status": "box",
-   "notes": "box: English in 06BLK02B:395"
+   "status": "tl",
+   "notes": ""
   },
   {
    "id": "06BLK02B:3af",

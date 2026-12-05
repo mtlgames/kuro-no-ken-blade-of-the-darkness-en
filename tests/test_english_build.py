@@ -3,6 +3,7 @@
 build.edit() raises on any string that does not fit, on an EXE byte outside the allowed ranges or the write
 journal (romdiff.py --writes), and on a tools/gate.py problem in the archives; the tests below also show the gate
 catching what it claims to."""
+import re
 import shutil
 import struct
 import sys
@@ -48,6 +49,20 @@ def test_flow_pulls_a_word_down_onto_a_stub_last_line():
     """02OLB01:90d ended `...was\\nI?"` (greedy wrap); same line count, so the page breaks do not move."""
     text, line = insert.flow('"...So I was your decoy, was I?"', 1)
     assert text == '"...So I was your decoy,\\nwas I?"' and line == 2
+
+
+def test_exp_suffix_keeps_the_space_on_both_sides(built):
+    """The battle result concatenates <name> + `は ` (EXE 0x79000) + <number> + "pts of EXP gained."
+    (0x8005d354..: strcat calls at 0x4db58/0x4db68), so the English particle must pack " is " - the JP string
+    has its own trailing space - and the code's lui+addiu at 0x4db60/0x4db64 must still point at it
+    (issue #3: the screenshot read "Caiusis18pts of EXP gained.")."""
+    b = (built / "SLPS_010.30").read_bytes()
+    hits = [m.start() for m in re.finditer(rb" is \x00", b)]
+    assert len(hits) == 1, hits
+    ram = 0x80010000 + hits[0] - 0x800
+    lui, addiu = struct.unpack_from("<II", b, 0x4DB60)
+    assert (lui >> 26) == 0x0F and (lui & 0xFFFF) == ((ram + 0x8000) >> 16)
+    assert (addiu >> 26) in (0x09, 0x0D) and (addiu & 0xFFFF) == (ram & 0xFFFF)
 
 
 def test_gate_flags_a_file_the_build_does_not_edit(built):
