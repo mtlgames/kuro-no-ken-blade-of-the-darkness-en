@@ -2,7 +2,16 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issue #2 v1.3 follow-up (2026-12-05, fixed, not released):** the reporter's second look at v1.3 found wrapped
+- **v1.4 published 2026-12-05 (user asked), issue #2 follow-up:** both v1.3 reports fixed (mechanism below).
+  Release [v1.4](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.4) with
+  `KuroNoKen_EN_v1.4.zip` (5,492,267 B, SHA-1 `5c9e0638..`). Release gates on this build: 41 tests, lint 0 errors,
+  extract 12,050 strings / 0 problems, smoke ok, tour 169/169 proofs (cold boot; the tour ran on `81d97094` before
+  the last 6 px banner-inset tweak, then only `banner_entry` was re-shot - `qa_gate init` reported 1 sheet changed,
+  all others byte-identical), visual gate 174/174 (new verdicts `v1.4_book_banner.tsv`, banner_entry re-verdicted
+  after the tweak), story 12/12, polish 0 unticked, patch re-applied = build. Patch `KuroNoKen_EN_v1.4.xdelta`
+  SHA-1 `399322af66007b400ba7462426e979e6907db1a7`; patched .bin size 387,404,976 CRC32 `5abfdda1` SHA-1
+  `4fdeab0baacda0dc3cf88e028717acaf9c64f680`.
+- **Issue #2 v1.3 follow-up detail (2026-12-05):** the reporter's second look at v1.3 found wrapped
   book titles one char left (the "empress" that looked like a typo was a clipped `E`) and low in the box, plus
   every area-name banner left of centre. Causes and fixes (D18):
   *Books*: the D17 `\n` hook jumped into the `\f` centre path, but v0 at that point is the 0x66 it compared, not
@@ -15,14 +24,13 @@ Updated at the end of every session. Keep it to what the next session needs; his
   `book_title`, 06BLK00A 0x880 + `39`), where v1.3 drew "mpress'" at x -10.
   *Banners*: the x was not inherited from the previous message (the v1.3 note was wrong): `ff 06` clears x/y, and
   the name's JP `\x` lead is a centring offset for the old 144 px plate (`\x20` for 8 full-width chars, i.e.
-  66 - 6n = a 132 px text width). `insert.banner_lead` recomputes it as `(272 - 8*chars)/2` for the 272 px plate
-  (one line, 28-char lint cap), so names now centre without an EXE change. Test
+  66 - 6n = centring inside the plate less its 6 px inset). `insert.banner_lead` recomputes it as
+  `(272 - 12 - 8*chars)/2` for the 272 px plate (one line, 28-char lint cap), so names now centre without an EXE
+  change. Test
   `test_insert.py::test_banner_lead_is_recentred_for_the_wider_plate`. Verified cold boot with the real area-entry
-  block: `work/qa/i4x` (scene `banner_entry`, 06BLK 0x1db -> 99CMN 0x4012) shows "Balkrutha, the Capital" centred
-  in the plate. Both new scenes added to `tools/debug/scenes.lua` for the tour.
-  Build `build/kuro_en.bin` SHA-1 `81d97094..`, `insert: 6816 strings, 5905 message ops relocated, 0 problems`,
-  gate ok, 41 tests + lint 0 errors. The published v1.3 zip still has both bugs; the next release (v1.4) needs the
-  usual cold-boot tour base + visual gate.
+  block: `work/qa/i4y` (scene `banner_entry`, 06BLK 0x1db -> 99CMN 0x4012) shows "Balkrutha, the Capital" centred
+  within 2 px in the plate. Both new scenes added to `tools/debug/scenes.lua` for the tour.
+  `insert: 6816 strings, 5905 message ops relocated, 0 problems`, gate ok, 41 tests + lint 0 errors.
 - **v1.3 published 2026-12-03 (user asked), issue #2:** both halves fixed (mechanisms in the two bullets below).
   Release [v1.3](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.3) with
   `KuroNoKen_EN_v1.3.zip` (5,492,033 B, SHA-1 `fa19fa5a..`). Release gates on this build: 39 tests, lint 0 errors, extract 12,050 strings / 0 problems, smoke ok, tour
@@ -164,13 +172,12 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (sha1 72aaba28..) holds patch + README.txt only; its patch (c75e1c27..) applied to the pinned dump gives 6adb9374..;
   README names dump + patched hashes; visual gate 166/166, story gate 12/12, polish.md 0 unticked. Unpublished
   (the user's call).
-- **Next:** nothing required; v1.3 is published and the v1.3 follow-up (D18) is in the tree, not released. Ask the
-  user before cutting v1.4. Open: the minor translation notes from the c08 recheck (`15MKR02H:923` "theee" vs
-  "reverentlyyy" at `15MKR02A:164/604`, `15MKR01B:82b`, `16MKI01C:25d/277`). Gates: `build.py` = `insert: 6816
-  strings, 5905 message ops relocated, 0 problems`; EXE romdiff gate (`data/exe_allowed.txt` = hooks/layout only;
-  strings + pointers via the write journal, 139 writes; EXE sha1 pinned in build.py); `tools/gate.py` on every
-  archive (see its docstring); `batches.py lint` 0 errors; `check.py` = 41 tests (incl. `tests/test_english_build.py`,
-  a fresh English build in a temp tree) + lint.
+- **Next:** nothing required; v1.4 is published. Open: the minor translation notes from the c08 recheck (`15MKR02H:923`
+  "theee" vs "reverentlyyy" at `15MKR02A:164/604`, `15MKR01B:82b`, `16MKI01C:25d/277`). Gates: `build.py` =
+  `insert: 6816 strings, 5905 message ops relocated, 0 problems`; EXE romdiff gate (`data/exe_allowed.txt` =
+  hooks/layout only; strings + pointers via the write journal, 139 writes; EXE sha1 pinned in build.py);
+  `tools/gate.py` on every archive (see its docstring); `batches.py lint` 0 errors; `check.py` = 41 tests (incl.
+  `tests/test_english_build.py`, a fresh English build in a temp tree) + lint.
 - **Phase 7 review (2026-11-02) fixed:** check.py now gates the English build + full lint; archive gate
   `tools/gate.py` (unedited files identical, member lists, SCN walk/slot, MES/SMX/BSX bytes outside text +
   pointer slots, Japanese left beside no English); EXE writes journaled (`romdiff --writes`); `insert.py check`

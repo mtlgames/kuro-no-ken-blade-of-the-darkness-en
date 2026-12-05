@@ -152,7 +152,7 @@ LEGACY = set()                     # bisecting (build.py --legacy mes,smx): thos
 ONLY = None                       # bisecting (build.py --only A,B): SCN files that get English; the rest stay JP
 GROW = True                         # False (build.py --no-grow): no SCN file grows; strings that need it are cut
 MSG_W, MSG_LAST, PAGE = 28, 27, 4    # field box: chars a line, on a page's last line (page mark), lines a page
-PLATE_W = 272                         # area-name plate text width in px (tools/asm/plate.asm; 8 px a char)
+PLATE_W, PLATE_INSET = 272, 6         # area-name plate text width + x inset (tools/asm/plate.asm; 8 px a char)
 STUB = 6                              # a paragraph's last line shorter than this is a stub (flow pulls a word down)
 WIDOWS = []                           # paragraphs flow() could not fix (tests/test_english_build.py: none)
 LEAD = re.compile(r"^(?:\\[a-zA-Z]\d*|\[[0-9A-Fa-f]{2,4}\])+")
@@ -201,11 +201,13 @@ def flow(text, line):
 
 
 def banner_lead(lead, line):
-    """A place-name banner's JP `\\x<number>` lead is its centring offset in the JP plate (132 px of text); recompute
-    it for the 272 px English plate so the name is centred (issue #2, user request). 8 px a char."""
+    """A place-name banner's JP `\\x<number>` lead is its centring offset in the JP plate; recompute it for the
+    272 px English plate so the name is centred (issue #2, user request). The text starts at the plate's inset
+    (PLATE_INSET) + this offset, 8 px a char; the JP's own values were (144 - 12 - 12n)/2 = 66 - 6n, i.e. the
+    same centring inside the 144 px plate."""
     if not lead.startswith("\\x"):
         return lead
-    return "\\x%d" % max(0, (PLATE_W - 8 * len(line)) // 2)
+    return "\\x%d" % max(0, (PLATE_W - 8 * len(line)) // 2 - PLATE_INSET)
 
 
 def unit_text(u, by_id, line):

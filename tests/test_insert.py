@@ -61,8 +61,8 @@ def test_banner_lead_is_recentred_for_the_wider_plate():
     plate is 272 px (tools/asm/plate.asm), so insert recomputes the offset (8 px a char) instead of keeping the
     JP's - otherwise every English name sits left of centre (the user's v1.3 report)."""
     import batches
-    assert insert.banner_lead("\\x20", "Balkrutha, the Capital") == "\\x48"     # (272 - 8*22) / 2
-    assert insert.banner_lead("\\x54", "Checkpoint") == "\\x96"                 # (272 - 80) / 2
+    assert insert.banner_lead("\\x20", "Balkrutha, the Capital") == "\\x42"     # (272 - 176) / 2 - 6 inset
+    assert insert.banner_lead("\\x54", "Checkpoint") == "\\x90"                 # (272 - 80) / 2 - 6
     assert insert.banner_lead("\\i5", "x") == "\\i5"                            # only \x is a position
     blob = members("SCN.MPS")["06BLK.SCN"]
     base = scn.base_of("06BLK")
@@ -71,9 +71,9 @@ def test_banner_lead_is_recentred_for_the_wider_plate():
     new, notes, _n = insert.scn_place(blob, base, units, by_id, "06BLK.SCN")
     assert not notes
     # the site is pinned by address, so the name goes inline and the rest follows as a `3b 00 <addr>` append
-    i = new.index(b"\\x48Balkrutha\0")
+    i = new.index(b"\\x42Balkrutha\0")
     assert new[i - 2:i] == b"\x3b\x02"
-    j = i + len(b"\\x48Balkrutha\0")
+    j = i + len(b"\\x42Balkrutha\0")
     assert new[j:j + 2] == b"\x3b\x00"
     at = struct.unpack_from("<H", new, j + 2)[0] - base
     assert new[at:new.index(b"\0", at)] == b", the Capital"
