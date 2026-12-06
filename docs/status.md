@@ -2,7 +2,15 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issue #6 (2026-12-06, fixed; not released):** field-menu item descriptions garbled on line 2 / last char
+- **v1.7 published 2026-12-06 (user asked), issue #6:** release
+  [v1.7](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.7) with
+  `KuroNoKen_EN_v1.7.zip` (5,531,136 B, SHA-1 `0faa86d5..`). Gates: 48 tests, lint 0 errors, extract 12,050 / 0
+  problems, smoke ok, fresh tour 174/174 (no sheet changed since its verdict: no tour scene shows a changed
+  description), visual 179/179, story 12/12. Patch SHA-1 `467ffe4b8997be647155d7c54a16a3d24dcaf032`; patched .bin
+  CRC32 `7b63555a` SHA-1 `e0fa351787bf7572c86efb9e87689b722afd1f73`. Issue #6 follow-up comment (old miner in
+  09HIK "loops"): EN script logic = JP (story once via flag 0x1c2, then the yes/no nibble question every talk,
+  checked in both builds); asked the reporter which part repeats. Their DuckStation state's RAM: `work/issue6/ram.py`.
+- **Issue #6 (2026-12-06, fixed in v1.7):** field-menu item descriptions garbled on line 2 / last char
   lost (Silver Bell, Silver Blade, Breastplate, Gold Armor, Leather Gloves). Cause: the menu reads descriptions
   in 2-byte steps (docs/re/text.md SMX): an odd-offset `\n` went unseen, the 36-byte cut fell mid-line 2 and the
   tail overprinted it; an odd length dropped the final `.`. Fix: `insert.desc_even` (space to even length per
