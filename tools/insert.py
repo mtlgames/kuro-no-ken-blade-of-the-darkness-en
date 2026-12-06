@@ -541,6 +541,15 @@ def mes_insert(b, entries, units, speakers):
 SMX_REC, SMX_STEP = 0x58, 0x50      # SMX records: 0x50 bytes from 0x58, u16 name / description offsets at +0 / +2
 
 
+def desc_even(data):
+    """The field menu reads a description in 2-byte (SJIS) steps (0x8002b958): it sees `\\n` only at an even
+    offset (then pads the line with full-width spaces to the 36-byte cut that puts the rest on line 2) and drops
+    an odd last byte. So each line before a `\\n`, and the whole string, gets a space to even length (issue #6)."""
+    *head, last = data.split(b"\\n")
+    out = b"\\n".join([ln + b" " * (len(ln) % 2) for ln in head] + [last])
+    return out + b" " * (len(out) % 2)
+
+
 def smx_insert(b, entries):
     """SMX (items, techniques): rebuild the string pool with the English and remap the records' u16 offsets."""
     import batches
@@ -553,10 +562,14 @@ def smx_insert(b, entries):
         where[p] = len(new)
         text = text_of(e, False) if e else ""
         name, off = e["id"].split(":") if e else ("", "0")
-        if "\\" not in text and int(off, 16) >= batches.DESC_FROM.get(name, 1 << 30):
+        desc = int(off, 16) >= batches.DESC_FROM.get(name, 1 << 30)
+        if "\\" not in text and desc:
             # a description: the renderer only wraps at ~32 chars, past the 22-char shop box (issue #5)
             text = "\\n".join(batches.wrap(text, batches.WIDTH["desc"]))
-        new += (encode(text, "smx") if text else seg) + b"\0"
+        if desc:    # the field menu turns a JP `\f` into one full-width space; English needs the line break
+            text = text.replace("\\f", "\\n")
+        out =encode(text, "smx") if text else seg
+        new += (desc_even(out) if text and desc else out) + b"\0"
         p += len(seg) + 1
     del new[-1]                         # split() gave one segment after the pool's last NUL
     notes = []

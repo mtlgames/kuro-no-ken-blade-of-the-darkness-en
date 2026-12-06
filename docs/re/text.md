@@ -100,7 +100,11 @@ Bytecode interpreted by the EXE; gcc -O0, easy to read. Slot bases: 0 (area disp
   NUL-separated pool (directive pointers may point 1 byte into a `\x01V...` cue). `mes_insert` rebuilds the pool
   (speaker line from the glossary, balanced wrap at 62, centred when the JP centres) and remaps both tables.
 - SMX: 0x50-byte records from 0x58; u16 name / description offsets at +0 / +2 into the pool. `smx_insert`
-  rebuilds the pool and remaps them.
+  rebuilds the pool and remaps them. Field menu description box (issue #6): `0x8002b958` copies the description
+  to 0x80089c50 in **2-byte (SJIS) steps**, turning `\n` (seen only at an even offset) into full-width-space
+  padding up to width*2 = 36 bytes, `\f` into one full-width space, and dropping an odd last byte; `0x800572fc`
+  then cuts at byte 36 and draws the rest as line 2. So `insert.desc_even` pads each line before a `\n` and the
+  whole string to even length, and English `\f` becomes `\n`. The shop box draws the string whole (no cut).
 - EXE labels: the same string can sit in two places (強さ at 0x78c0c **and** 0x78dec); both are extracted and
   written, and the field menu in the marker build still showed Japanese, so at least one more copy (or an image)
   feeds the menu - check with `jp_left.py` and the phase-8 tour.

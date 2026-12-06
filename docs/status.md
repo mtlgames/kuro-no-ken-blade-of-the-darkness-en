@@ -2,6 +2,14 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issue #6 (2026-12-06, fixed; not released):** field-menu item descriptions garbled on line 2 / last char
+  lost (Silver Bell, Silver Blade, Breastplate, Gold Armor, Leather Gloves). Cause: the menu reads descriptions
+  in 2-byte steps (docs/re/text.md SMX): an odd-offset `\n` went unseen, the 36-byte cut fell mid-line 2 and the
+  tail overprinted it; an odd length dropped the final `.`. Fix: `insert.desc_even` (space to even length per
+  line + whole string) and description `\f` -> `\n`; no EXE change (an always-draw-whole patch was tried and
+  dropped: it breaks even-offset breaks). Proofs `work/qa/i6_{qa6,qa6b,qa6c,shop}/proof.png` (QA builds, Herb
+  carrying those texts; menu + shop). 48 tests, lint 0. Next release needs a fresh tour (descriptions re-shot).
+
 - **v1.6 published 2026-12-06 (user asked), issues #4 + #5:** release
   [v1.6](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.6) with
   `KuroNoKen_EN_v1.6.zip` (5,530,848 B, SHA-1 `6917ea5b..`). Gates: 47 tests, lint 0 errors, extract 12,050 / 0

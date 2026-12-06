@@ -73,6 +73,19 @@ def test_shop_descriptions_break_at_the_box_width(built):
             assert all(len(x.rstrip()) <= 22 for x in re.split(rb"\\[nf]", s)), s
 
 
+def test_descriptions_keep_their_breaks_on_even_bytes(built):
+    """Issue #6: the field menu reads a description in 2-byte steps: an odd `\\n` was cut mid-line 2."""
+    assert insert.desc_even(b"Seals the foe's power\\nto nullify attacks.") == \
+        b"Seals the foe's power \\nto nullify attacks. "
+    assert insert.desc_even(b"Restores 200 HP.") == b"Restores 200 HP."
+    smx = members(built / "SYS.MPS")["ITEM.SMX"]
+    assert b"Pure gold, noble-made.  \\nUtterly impractical.\0" in smx
+    assert b"Chain of hard zircon. \\nRaises attack.\0" in smx      # a JP `\f` is a break in English
+    for s in smx.split(b"\0"):
+        if s.isascii() and b"\\n" in s:
+            assert len(s) % 2 == 0 and all(len(x) % 2 == 0 for x in s.split(b"\\n")[:-1]), s
+
+
 def test_exp_suffix_keeps_the_space_on_both_sides(built):
     """The battle result concatenates <name> + `は ` (EXE 0x79000) + <number> + "pts of EXP gained."
     (0x8005d354..: strcat calls at 0x4db58/0x4db68), so the English particle must pack a word with the JP's
