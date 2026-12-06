@@ -378,7 +378,8 @@ def check_unit(u, en, rows):
         codes = lambda s: sorted(c for c in ESC.findall(s) if not c.startswith("\\x"))  # \xNN: a layout gap
         if codes(en) != codes(u["jp"]):
             errs.append(f"escape codes differ from the JP: {ESC.findall(u['jp'])}")
-    elif "\\" in en:
+    elif "\\" in (en.replace("\\f", "") if u.get("file", "").startswith("scn/") else en):
+        # SCN only: `\f` = a page break matching a JP display op inside the unit (insert.unit_text, issue #6)
         errs.append("backslash: write plain text; breaks and pages are added at insert")
     if re.search(r"\d(st|nd|rd|th)\b", en) and re.search(r"[0-9０-９]", u["jp"]) is None:
         warns.append("ordinal suffix")

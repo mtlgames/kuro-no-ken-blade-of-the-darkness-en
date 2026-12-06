@@ -57,6 +57,9 @@ add("shop_items", town({ run = 0x39a0, keys = "6 circle;120 -", keys_at = 650, s
 -- issue #5: past the greeting into Buy, so the list and the shop description box (x 22..209, 22 chars x 2) show
 add("shop_desc", town({ run = 0x39a0, keys = "6 circle;120 -;6 circle;120 -;6 circle;120 -", keys_at = 650,
   settle = 1300, shots = 100 }))
+-- issue #6: the old miner of 09HIK (09HIK01 0x2b22 loads 09HIK01A; story once via flag 0x1c2): page 1 shows once
+add("hik_miner", { area = "09hik", flags = { [2] = 1 }, run = 0x2b22, keys = string.rep("6 circle;200 -;", 4),
+  keys_at = 650, settle = 1800, shots = 15 })
 add("inn", town({ run = 0x38d6, keys = "6 circle;120 -", keys_at = 650, settle = 900, shots = 100 }))
 -- A choice window (op 7d at 07CSL05B 0x033d, options = data run 0xde5..): the event runs by itself on entry at
 -- this progress; 7 pages (\f + op 37) come before the choice, which then stays open for the proof (width gate).

@@ -32,7 +32,8 @@ the order given, each to a passing check before the next. Do all translation you
 ## Output: `work/tl/<batch>.out.tsv`, written with your file-write tool (not a shell heredoc)
 `id<TAB>English`, every input id exactly once, same order. Plain printable ASCII: straight quotes, `...`, `--`; no
 tabs inside the English, no Japanese or full-width characters, no `\uXXXX`, no `@`, no double spaces. Never write
-`\n` or other backslash codes in dlg/cont/narration/vis text: the insert tool wraps lines and pages itself. In `menu`,
+`\n` or other backslash codes in dlg/cont/narration/vis text: the insert tool wraps lines and pages itself (one exception: when `insert.py check` reports "N JP displays, M
+English pages", the JP pauses mid-unit; put a `\f` at the matching sentence end, issue #6). In `menu`,
 `sys`, `item`, `desc`, `choice`, `banner` units copy any backslash code in the JP (`\e`, `\x48`) exactly, in place.
 
 ## Page geometry (field message box)

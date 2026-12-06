@@ -219,7 +219,13 @@ def unit_text(u, by_id, line, col=0):
     first, last = by_id[u["ids"][0]], by_id[u["ids"][-1]]
     lead, trail = LEAD.match(first["jp"]), TRAIL.search(last["jp"])
     lead, trail = lead.group(0) if lead else "", trail.group(0) if trail else ""
-    body, line, col = flow(text_of(first, False), line, 0 if lead else col)
+    # a `\f` in the English is a page break the translator placed: where the JP shows a page with a display op
+    # inside a unit (issue #6, the 09HIK miner), so each display has a page of its own
+    head, *rest = text_of(first, False).split("\\f")
+    body, line, col = flow(head, line, 0 if lead else col)
+    for part in rest:
+        more, line, col = flow(part, 0)
+        body += "\\f" + more
     if first["jp"].startswith("\\x"):               # place-name banner (batches: form \x..., one line)
         lead = banner_lead(lead, body.split("\\n")[0])
     for code in re.findall(r"\\[nf]", trail):
@@ -347,6 +353,9 @@ def scn_place(b, base, units, by_id, name, extra_refs=(), cap=None):
             else:
                 groups.append([sp])
         pages = text.split("\\f")
+        if len(groups) > len([p for p in pages if p]):
+            # a display with no page of its own shows the last page again (issue #6): break the English with \f
+            notes.append(f"{u['id']}: {len(groups)} JP displays, {len([p for p in pages if p])} English pages")
         if len(pages) > 1 and len(groups) > 1:
             chunks = [p + "\\f" for p in pages[:-1]]
             if pages[-1]:
