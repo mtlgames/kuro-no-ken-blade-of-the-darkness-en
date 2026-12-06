@@ -2,14 +2,20 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issue #6 follow-up (2026-12-07, fixed, not released):** the 09HIK old miner's first page ("You folks came
+- **v1.8 published 2026-12-07 (user asked), issue #6 follow-up:** release
+  [v1.8](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.8), notes credit the
+  reporter (@luffymib). Gates: 48 tests, lint 0, extract 12,050 / 0 problems, smoke ok, fresh tour 175/175
+  (1 new sheet `hik_miner`, verdict `i6b_000.tsv` ok), visual 180/180, story 12/12. Patch SHA-1
+  `9f8bbfe3af158dbaa76de2b8153a07b7912a44ed`; patched .bin size 387,407,328 CRC32 `4ef43eb8` SHA-1
+  `20b440dd9c37298eae31c1fe2277185d3daee28b`. Replied on #6.
+- **Issue #6 follow-up (2026-12-07, fixed in v1.8):** the 09HIK old miner's first page ("You folks came
   from outside...") showed twice in one talk (reporter's video). Cause: the JP unit holds a display op `37` after
   line 1 (its own page, key wait); the EN had one page, given to display group 1, so the 2nd `37` showed it again.
   Only 2 units have more JP displays than EN pages (09HIK01A:2e, 28KDI:100b). Fix: `en` may carry `\f` (SCN
   only; `insert.unit_text` flows each page; lint allows it), both units broken where the JP pauses; insert now
   notes any unit with more displays than pages (fails `insert.py check`). Scene `hik_miner` (scenes.lua) runs his
   talk; proof `work/qa/i6b_fix` vs `i6b_en` (bug) / `i6b_jp`. 28KDI not seen in the emulator. 48 tests, lint 0.
-  Next: reply on #6 + release v1.8 when the user says.
+  Released in v1.8.
 - **v1.7 published 2026-12-06 (user asked), issue #6:** release
   [v1.7](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.7) with
   `KuroNoKen_EN_v1.7.zip` (5,531,136 B, SHA-1 `0faa86d5..`). Gates: 48 tests, lint 0 errors, extract 12,050 / 0
