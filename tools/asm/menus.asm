@@ -152,4 +152,20 @@
 .org 0x800808d0
   .halfword 49
 
+; Equip page slot box (Arms / Armor / Item1 / Item2): window 0x800543a0(2, x 64, y 112, w 192, h 64), names at x 118,
+; cursor rects {68, y, 184, 14} (0x80080a94). The JP's 16 bytes end at 246; an 18-char English name ends at 262, so
+; the 17th char sat outside the cursor and the 18th past the frame (issue #8). Window w 208, cursor w 200.
+.org 0x8005884c
+  addiu v0, zero, 208
+.org 0x80058a48                     ; the box above it (y 87, h 24) on the slot's item list keeps its width
+  addiu v0, zero, 208
+.org 0x80080a94 + 4
+  .halfword 200
+.org 0x80080a9c + 4
+  .halfword 200
+.org 0x80080aa4 + 4
+  .halfword 200
+.org 0x80080aac + 4
+  .halfword 200
+
 .close

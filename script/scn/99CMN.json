@@ -71,13 +71,13 @@
    "ptr": "0xbd4",
    "len": 16,
    "jp": "を手にいれた。\\f",
-   "en": " obtained.",
+   "en": " found.",
    "max": 16,
    "lines": 1,
    "speaker": "",
    "kind": "scn",
    "status": "tl",
-   "notes": ""
+   "notes": "engine prints '(' name ')' before it in a 28-column box: 18-char names + ' obtained.' wrapped (issue #8)"
   },
   {
    "id": "99CMN:bec",

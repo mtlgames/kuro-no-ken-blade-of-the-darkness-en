@@ -2,6 +2,17 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
+- **Issue #8 (2026-12-08, fixed, not released):** (1) item menu froze on Claw Lapis (page 6/7) and Red Crystal's
+  description read "Once the core ofEM": ITEM.SMX loads into a fixed 0x3f00-byte RAM buffer and the English was
+  0x4079; enemy data overwrote the tail (proven on the reporter's DuckStation state, `work/issue6/ram.py`). KIES
+  (0x617 in 0x5e0) also lost its last names to SHINOBU's load. Fix (D20): `smx_insert` shares identical/suffix
+  strings, `tools/asm/smx.asm` moves SHINOBU to 0x8009ab78, 64 ITEM descriptions tightened; gate fails an SMX
+  past `insert.SMX_SLOT` (ITEM now 0x3ef5, 11 B spare). Proof: cold boot + battle_boss RAM dump, all three
+  tables intact (`work/issue8/ramcheck.py`). (2) chest "(Moonlit Dried Fish) obtained." wrapped mid-word: 99CMN
+  " obtained." -> " found." (not seen in emulator). (3) equip box cursor cut the 17th char, 18th past the frame:
+  window + cursor widened (menus.asm), proof `work/qa/i8_equip2` (18-char QA name), `i8_list`. 48 tests, lint
+  0, smoke ok. Next release needs a fresh tour (descriptions, equip page re-shot); Claw Lapis menu not reached
+  in the emulator (no save with it in PCSX).
 - **v1.8 published 2026-12-07 (user asked), issue #6 follow-up:** release
   [v1.8](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.8), notes credit the
   reporter (@luffymib). Gates: 48 tests, lint 0, extract 12,050 / 0 problems, smoke ok, fresh tour 175/175

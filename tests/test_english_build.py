@@ -67,7 +67,8 @@ def test_pad_keeps_a_trailing_break_last():
 def test_shop_descriptions_break_at_the_box_width(built):
     """Issue #5: the renderer wraps a description only at ~32 chars, past the 22-char shop box."""
     smx = members(built / "SYS.MPS")["ITEM.SMX"]
-    assert b"A chestguard studded\\nwith plain crystals." in smx
+    assert b"Chestguard studded\\nwith plain crystals." in smx
+    assert len(smx) <= insert.SMX_SLOT["ITEM.SMX"]      # issue #8: past its RAM buffer the tail is overwritten
     for s in smx.split(b"\0"):
         if s.isascii() and b"\\" in s:
             assert all(len(x.rstrip()) <= 22 for x in re.split(rb"\\[nf]", s)), s

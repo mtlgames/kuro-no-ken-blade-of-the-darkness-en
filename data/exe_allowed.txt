@@ -38,3 +38,7 @@
 71670-71695   # battle status-box ST ailment slot x, one member (0x80080e70..94, x halfwords only)
 716d0-716f5   # two members, first (0x80080ed0..f4)
 71724-71749   # two members, second (0x80080f24..48)
+4904c-4904d   # equip slot box window w 192 -> 208 (0x8005884c, menus.asm, issue #8)
+49248-49249   # the box above it, same (0x80058a48)
+71298-712b1   # its cursor rects w 184 -> 200 (0x80080a94.., w halfwords only)
+1b154-1b155   # SHINOBU.SMX RAM buffer 0x8009ab50 -> ab78 (addiu imm at 0x8002a954, smx.asm, issue #8)

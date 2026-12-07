@@ -8,7 +8,7 @@ Fails on
   - an archive whose member list changed, or a changed member nothing in script/ or tools/gfx.py targets;
   - SCN: a walk error the original file did not have, a file past its slot;
   - MES: bytes changed before the u16 table, a table of another length, a pool with another string count;
-  - SMX: bytes changed outside the records' u16 name/description slots, another string count;
+  - SMX: bytes changed outside the records' u16 name/description slots, more strings (fewer: shared), a file past its RAM slot (`insert.SMX_SLOT`);
   - BSX: bytes changed outside talk records (tagged or a `03`-reached untagged one) and `03 01|02|03 <u16>` refs,
     a file past BSX_MAX;
   - a font of another length;
@@ -55,8 +55,10 @@ def member(kind, name, x, y, names):
         bad = [i for i in changed_at(x[:pool], y[:pool]) if i not in slots]
         if bad:
             errs.append(f"record bytes changed outside the name/description slots ({len(bad)}, first {bad[:1]})")
-        if y[pool:].count(b"\0") != x[pool:].count(b"\0"):
-            errs.append("string count changed")
+        if y[pool:].count(b"\0") > x[pool:].count(b"\0"):   # fewer: shared strings
+            errs.append("string count grew")
+        if len(y) > insert.SMX_SLOT[name]:
+            errs.append(f"{len(y):#x} bytes, past its RAM slot {insert.SMX_SLOT[name]:#x}")
     elif kind == "bsx":
         spans = [(m.start(), m.end()) for m in extract.BSX_TAG.finditer(x)]
         # records with no voice tag: the `03` op points at the text itself (issue #1)

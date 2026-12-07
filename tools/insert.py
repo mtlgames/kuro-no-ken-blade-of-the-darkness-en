@@ -548,6 +548,8 @@ def mes_insert(b, entries, units, speakers):
 
 
 SMX_REC, SMX_STEP = 0x58, 0x50      # SMX records: 0x50 bytes from 0x58, u16 name / description offsets at +0 / +2
+# fixed RAM buffers (0x8009a570 / ab78 / b870, enemy data from 0x8009f770): a longer file loses its tail (issue #8)
+SMX_SLOT = {"KIES.SMX": 0x608, "SHINOBU.SMX": 0xcf8, "ITEM.SMX": 0x3f00}   # tools/asm/smx.asm sets them
 
 
 def desc_even(data):
@@ -566,7 +568,8 @@ def smx_insert(b, entries):
     pool = extract.pool_start(b, "smx")
     by_ptr = {int(e["ptr"], 16): e for e in entries}
     new, where, p = bytearray(b[:pool]), {}, pool
-    for seg in b[pool:].split(b"\0"):
+    *segs, tail = b[pool:].split(b"\0")
+    for seg in segs:
         e = by_ptr.get(p)
         where[p] = len(new)
         text = text_of(e, False) if e else ""
@@ -577,10 +580,16 @@ def smx_insert(b, entries):
             text = "\\n".join(batches.wrap(text, batches.WIDTH["desc"]))
         if desc:    # the field menu turns a JP `\f` into one full-width space; English needs the line break
             text = text.replace("\\f", "\\n")
-        out =encode(text, "smx") if text else seg
-        new += (desc_even(out) if text and desc else out) + b"\0"
+        out = encode(text, "smx") if text else seg
+        out = (desc_even(out) if text and desc else out) + b"\0"
+        at = new.find(out, pool) if e or not seg else -1
+        if at >= 0:     # same text or a suffix of one already in the pool: share it (fixed RAM slot, issue #8)
+            where[p] = at
+        else:
+            new += out
         p += len(seg) + 1
-    del new[-1]                         # split() gave one segment after the pool's last NUL
+    where[p] = len(new)
+    new += tail                         # split() gave one segment after the pool's last NUL
     notes = []
     refs = 0
     for r in range(SMX_REC, pool - 3, SMX_STEP):

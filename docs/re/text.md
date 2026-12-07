@@ -105,6 +105,10 @@ Bytecode interpreted by the EXE; gcc -O0, easy to read. Slot bases: 0 (area disp
   padding up to width*2 = 36 bytes, `\f` into one full-width space, and dropping an odd last byte; `0x800572fc`
   then cuts at byte 36 and draws the rest as line 2. So `insert.desc_even` pads each line before a `\n` and the
   whole string to even length, and English `\f` becomes `\n`. The shop box draws the string whole (no cut).
+  RAM (issue #8): 0x8002a930 loads ITEM to 0x8009b870, KIES to 0x8009a570, SHINOBU to 0x8009ab50 (pointers at
+  0x800945e8/d8/dc), fixed and packed: the battle slot ends at KIES, enemy data (pointer table 0x8007f74c) starts
+  at 0x8009f770. A longer file loses its tail (v1.8: Red Crystal's description read "Once the core ofEM", the item
+  menu froze on Claw Lapis). `smx.asm` moves SHINOBU to 0x8009ab78; `insert.SMX_SLOT` = the sizes, gated.
 - EXE labels: the same string can sit in two places (強さ at 0x78c0c **and** 0x78dec); both are extracted and
   written, and the field menu in the marker build still showed Japanese, so at least one more copy (or an image)
   feeds the menu - check with `jp_left.py` and the phase-8 tour.
