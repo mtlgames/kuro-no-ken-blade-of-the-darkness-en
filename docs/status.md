@@ -10,7 +10,10 @@ Updated at the end of every session. Keep it to what the next session needs; his
   past `insert.SMX_SLOT` (ITEM now 0x3ef5, 11 B spare). Proof: cold boot + battle_boss RAM dump, all three
   tables intact (`work/issue8/ramcheck.py`). (2) chest "(Moonlit Dried Fish) obtained." wrapped mid-word: 99CMN
   " obtained." -> " found." (not seen in emulator). (3) equip box cursor cut the 17th char, 18th past the frame:
-  window + cursor widened (menus.asm), proof `work/qa/i8_equip2` (18-char QA name), `i8_list`. 48 tests, lint
+  window + cursor widened (menus.asm), proof `work/qa/i8_equip2` (18-char QA name), `i8_list`. Later comments
+  (saves 3/4: Sword of Damocles chest/equip, Shinobu Item1 page 5 freeze) are the same bugs: in save 4 RAM items
+  109-124 (Wing Lapis..Shinobu's Armor, Knight's Cloak) have descriptions at 0x3f11+, past the slot
+  (`work/issue8/save4.py`). 48 tests, lint
   0, smoke ok. Next release needs a fresh tour (descriptions, equip page re-shot); Claw Lapis menu not reached
   in the emulator (no save with it in PCSX).
 - **v1.8 published 2026-12-07 (user asked), issue #6 follow-up:** release
