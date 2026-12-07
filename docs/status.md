@@ -2,7 +2,14 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Issue #8 (2026-12-08, fixed, not released):** (1) item menu froze on Claw Lapis (page 6/7) and Red Crystal's
+- **v1.9 published 2026-12-08 (user asked), issue #8:** release
+  [v1.9](https://github.com/mtlgames/kuro-no-ken-blade-of-the-darkness-en/releases/tag/v1.9), notes credit the
+  reporter (@luffymib). Gates: 48 tests, lint 0, extract 12,050 / 0 problems, smoke ok, fresh tour 175/175
+  (27 changed sheets re-verdicted `chunk_53e3664e8965_000/001.tsv`, all ok), visual 180/180, story 12/12. Patch
+  SHA-1 `10f4b00e7526a5f885aa30053973777b797bab96`; patched .bin size 387,404,976 CRC32 `dc8d20bd` SHA-1
+  `f2ef4eecd6b32b0471a75cb1257d1fa656ee3cf9`. Replied on #8. Open: battle_boss ST row shows no number (seen in
+  older tour shots too; not checked against JP); tour `item_get` shows " found." without a name.
+- **Issue #8 (2026-12-08, fixed in v1.9):** (1) item menu froze on Claw Lapis (page 6/7) and Red Crystal's
   description read "Once the core ofEM": ITEM.SMX loads into a fixed 0x3f00-byte RAM buffer and the English was
   0x4079; enemy data overwrote the tail (proven on the reporter's DuckStation state, `work/issue6/ram.py`). KIES
   (0x617 in 0x5e0) also lost its last names to SHINOBU's load. Fix (D20): `smx_insert` shares identical/suffix
