@@ -8,7 +8,9 @@ Updated at the end of every session. Keep it to what the next session needs; his
   (27 changed sheets re-verdicted `chunk_53e3664e8965_000/001.tsv`, all ok), visual 180/180, story 12/12. Patch
   SHA-1 `10f4b00e7526a5f885aa30053973777b797bab96`; patched .bin size 387,404,976 CRC32 `dc8d20bd` SHA-1
   `f2ef4eecd6b32b0471a75cb1257d1fa656ee3cf9`. Replied on #8. battle_boss ST row blank: same on the JP disc
-  (`work/qa/st_jp/proof.png`), not a bug. Open: tour `item_get` shows " found." without a name.
+  (`work/qa/st_jp/proof.png`), not a bug. Chest line with a name checked: new scene
+  `item_get_name` (99CMN 0x4bc0, longest name "(Conqueror Vambrace) found." one line, proof `work/qa/i8_chest18`;
+  Sword of Damocles `i8_chest`); next tour needs its verdict. Was open: tour `item_get` shows " found." without a name.
 - **Issue #8 (2026-12-08, fixed in v1.9):** (1) item menu froze on Claw Lapis (page 6/7) and Red Crystal's
   description read "Once the core ofEM": ITEM.SMX loads into a fixed 0x3f00-byte RAM buffer and the English was
   0x4079; enemy data overwrote the tail (proven on the reporter's DuckStation state, `work/issue6/ram.py`). KIES

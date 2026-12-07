@@ -119,6 +119,9 @@ add("battle_talk_ko", { area = "06blk", vars = { [0x88] = 3 }, flags = { [2] = 1
 -- 99CMN item pickup (jump table 0x401e -> 0x4bcb): "<item> obtained." centred; the name comes from state this
 -- inject does not set (blank in the JP too), so it shows the suffix line only
 add("item_get", town({ run = true, inject = { 0x1d, 0x0b, 0, 2, 0, 0x01, 0x1e, 0x40 }, settle = 900, shots = 100 }))
+-- chest line with the name: 99CMN 0x4bc0 prints item varb (87 Conqueror Vambrace, 18 chars: the longest) then
+-- " found." (issue #8; the tour's item_get enters at 0x401e -> 0x4bcb, past the name)
+add("item_get_name", town({ run = true, inject = { 0x1d, 0x0b, 0, 87, 0, 0x01, 0xc0, 0x4b }, settle = 900, shots = 100 }))
 -- 17DRL03A event 0x614: Palman's label + line written as one unit (label break is an explicit \n in the English)
 -- 17DRL03A:626 Palman's label + line: load the event script into slot 0x5000 (op 36, as 17DRL03 0xbab does), then
 -- jump to its message at 0x614 (a bare run = 0x5614 lands in an empty slot)
